@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SPEEDCRYO OPS | Hệ Thống Hỗ Trợ Vận Hành Máy Nitơ 3 Tầng JSSD-11</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="hud-scanlines" aria-hidden="true"></div>
+
+  <!-- TOP HUD HEADER -->
+  <header class="top-hud">
+    <div class="hud-brand-group">
+      <a href="#" class="brand-mark">
+        <span class="brand-dot"></span>
+        <span>SPEEDCRYO <b>OPS</b></span>
+      </a>
+      <span class="machine-pill">MỤC 1.0 • JSSD-11 BĂNG TẢI 3 TẦNG CHỮ Z (31.25m)</span>
+    </div>
+    <div class="hud-controls">
+      <button type="button" class="hud-btn" id="btnToggleTheme" title="Chuyển giao diện Sáng / Tối">
+        <span id="themeIcon">☀️</span>
+        <span id="themeLabel">Nền sáng</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="app-shell">
+    <!-- 3 MAIN TABS -->
+    <nav class="tab-bar" role="tablist">
+      <button type="button" class="tab-btn active" data-tab="recommend" role="tab" aria-selected="true">
+        <span class="tab-num">01</span>
+        <span>Đề xuất cài đặt ban đầu<br /><small style="font-weight:500;color:var(--text-2);">Chọn sản phẩm → Gợi ý Quạt, Xả N2, 3 Belt</small></span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="calibrate" role="tab" aria-selected="false">
+        <span class="tab-num">02</span>
+        <span>Hiệu chỉnh từ thực tế<br /><small style="font-weight:500;color:var(--text-2);">Nhập nhiệt độ đo được → Tính thời gian hợp lý</small></span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="belts" role="tab" aria-selected="false">
+        <span class="tab-num">03</span>
+        <span>Bảng tra &amp; Mô phỏng 3 Belt<br /><small style="font-weight:500;color:var(--text-2);">Tra cứu nhanh vòng quay &amp; hồ sơ Xoài Cam Ranh</small></span>
+      </button>
+    </nav>
+
+    <!-- ================================================================
+         TAB 01: ĐỀ XUẤT CÀI ĐẶT BAN ĐẦU (RECOMMEND)
+         ================================================================ -->
+    <section id="tab-recommend" class="tab-panel active">
+      <div class="two-col">
+        <!-- CỘT TRÁI: THÔNG SỐ ĐẦU VÀO -->
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">📥 Thông số sản phẩm nạp vào</div>
+            <span class="card-tag">Bước 1</span>
+          </div>
+
+          <div class="field">
+            <label for="recProduct">Sản phẩm <span class="hint">Data Base chuẩn</span></label>
+            <select id="recProduct"></select>
+          </div>
+
+          <div class="field">
+            <label for="recCut">Quy cách cắt / Kích thước miếng</label>
+            <select id="recCut"></select>
+          </div>
+
+          <div class="grid-3">
+            <div class="field">
+              <label for="recThickness">Độ dày (mm)</label>
+              <input type="number" id="recThickness" min="5" max="60" step="1" value="18" />
+            </div>
+            <div class="field">
+              <label for="recInletTemp">T đầu vào (°C)</label>
+              <input type="number" id="recInletTemp" min="0" max="40" step="0.5" value="20" />
+            </div>
+            <div class="field">
+              <label for="recTargetTemp">T tâm đích (°C)</label>
+              <input type="number" id="recTargetTemp" min="-25" max="-5" step="0.5" value="-11.5" />
+            </div>
+          </div>
+          <div style="font-size:11.5px;color:var(--text-2);margin-top:-6px;margin-bottom:14px;">
+            Yêu cầu chuẩn Xoài tươi sau máy SpeedCryo: <strong style="color:var(--cyan);font-family:var(--mono);">-10°C đến -13°C</strong>
+          </div>
+
+          <div class="field">
+            <label>Chế độ buồng đông <span class="hint">Không âm quá sâu</span></label>
+            <div class="mode-list" id="recModeList"></div>
+          </div>
+
+          <div class="field">
+            <label class="toggle-row">
+              <span>
+                <strong style="font-size:12.5px;display:block;color:var(--text-0);">Tự cân bằng chống dồn hàng 3 tầng</strong>
+                <span style="font-size:11px;color:var(--text-2);">Hạ tốc độ Belt 1 cho khớp vận tốc dài Belt 2 &amp; 3</span>
+              </span>
+              <input type="checkbox" id="recAntiPileup" checked />
+            </label>
+          </div>
+
+          <div style="margin-top:14px;">
+            <button type="button" class="btn-primary" id="btnSendToCalibrate">
+              Chuyển bộ thông số này sang Tab Hiệu chỉnh thực tế →
+            </button>
+          </div>
+        </div>
+
+        <!-- CỘT PHẢI: KẾT QUẢ ĐỀ XUẤT -->
+        <div class="stack">
+          <!-- Z-TUNNEL LIVE SVG DIAGRAM (ĐẶT TRÊN TOP) -->
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">❄️ Mô phỏng hầm đông SpeedCryo &amp; Đường đi chữ Z (Quạt • Xả N2 • 3 Belt)</div>
+              <span class="card-tag">11.91m → 8.89m → 10.45m</span>
+            </div>
+            <div class="tunnel-svg-wrap" id="recTunnelSvg"></div>
+          </div>
+
+          <!-- KPI STRIP -->
+          <div class="kpi-strip">
+            <div class="kpi-box">
+              <div class="kpi-label">Tổng thời gian ngâm</div>
+              <div class="kpi-val cyan" id="recKpiTotalTime">—</div>
+              <div class="kpi-sub" id="recKpiRangeSub">Hành trình 31.25m chữ Z</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">Nhiệt độ tâm đích</div>
+              <div class="kpi-val green" id="recKpiTargetTemp">-11.5°C</div>
+              <div class="kpi-sub" id="recKpiIcePct">Đóng băng ~81% nước</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">Qua vùng kết tinh 0→-5°C</div>
+              <div class="kpi-val" id="recKpiCrystalTime">—</div>
+              <div class="kpi-sub">Nhanh giúp ít vỡ tế bào</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">Nhiệt lượng cần rút (ΔH)</div>
+              <div class="kpi-val" id="recKpiDeltaH">—</div>
+              <div class="kpi-sub" id="recKpiChamberAvg">Buồng TB —°C</div>
+            </div>
+          </div>
+
+          <!-- 3 BELT SPEEDS -->
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">⚙️ Đề xuất tốc độ 3 Băng tải chữ Z (Cài đặt số vòng v)</div>
+              <span class="card-tag" id="recPileupTag">Cân bằng IQF</span>
+            </div>
+            <div class="belt-grid" id="recBeltCards"></div>
+            <div class="alert-list" id="recAdvisories" style="margin-top:12px;"></div>
+          </div>
+
+          <!-- SIEMENS SMART LINE HMI SETTINGS -->
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">🖥️ Bảng cài đặt đề xuất cho màn hình Siemens Smart Line</div>
+              <span class="card-tag">Khớp 100% HMI</span>
+            </div>
+            <div class="hmi-grid" id="recHmiGrid"></div>
+          </div>
+
+          <!-- COOLING CURVE CHART -->
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">📉 Đường cong hạ nhiệt tâm sản phẩm dự kiến qua 3 tầng</div>
+              <span class="card-tag">Mô hình ESH Xoài Cam Ranh</span>
+            </div>
+            <div class="chart-box">
+              <canvas id="recCoolingChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         TAB 02: HIỆU CHỈNH TỪ THỰC TẾ (TÍNH THỜI GIAN HỢP LÝ)
+         ================================================================ -->
+    <section id="tab-calibrate" class="tab-panel">
+      <div class="two-col">
+        <!-- CỘT TRÁI: VẬN HÀNH NHẬP SỐ LIỆU THỰC TẾ -->
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">📋 Nhập số liệu thực tế đang chạy</div>
+            <span class="card-tag">Bước 2</span>
+          </div>
+
+          <div class="grid-2" style="margin-bottom:12px;">
+            <button type="button" class="btn-secondary" id="btnLoadHmiSnapshot">
+              ↺ Mẫu HMI thật (-30/-59/-48)
+            </button>
+            <button type="button" class="btn-secondary" id="btnLoadFromRecommend">
+              ↙ Lấy từ Tab Đề xuất
+            </button>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="calProduct">Sản phẩm</label>
+              <select id="calProduct"></select>
+            </div>
+            <div class="field">
+              <label for="calInletTemp">T sản phẩm vào (°C)</label>
+              <input type="number" id="calInletTemp" value="20" step="0.5" min="0" max="40" />
+            </div>
+          </div>
+
+          <div class="field" style="background:var(--amber-soft);padding:10px 12px;border-radius:8px;border:1px solid rgba(245,158,11,0.4);">
+            <label for="calActualCore" style="color:var(--text-0);">
+              🎯 Nhiệt độ TÂM sản phẩm đo thực tế đầu ra (°C)
+              <span class="hint" style="color:var(--amber);">QUAN TRỌNG</span>
+            </label>
+            <input type="number" id="calActualCore" value="-7.5" step="0.5" min="-40" max="20" />
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="calTargetMax">Ngưỡng đạt trên (°C)</label>
+              <input type="number" id="calTargetMax" value="-10" step="0.5" min="-25" max="-5" />
+            </div>
+            <div class="field">
+              <label for="calTargetMin">Ngưỡng đạt dưới (°C)</label>
+              <input type="number" id="calTargetMin" value="-13" step="0.5" min="-30" max="-8" />
+            </div>
+          </div>
+
+          <div class="divider-title">Tốc độ 3 băng tải đang chạy trên máy (v)</div>
+          <div class="grid-3">
+            <div class="field">
+              <label for="calV1">Belt 1 (v)</label>
+              <input type="number" id="calV1" value="300" step="10" min="50" max="2000" />
+            </div>
+            <div class="field">
+              <label for="calV2">Belt 2 (v)</label>
+              <input type="number" id="calV2" value="500" step="10" min="50" max="1500" />
+            </div>
+            <div class="field">
+              <label for="calV3">Belt 3 (v)</label>
+              <input type="number" id="calV3" value="500" step="10" min="50" max="1500" />
+            </div>
+          </div>
+          <div id="calLiveActTime" style="font-family:var(--mono);font-size:12px;color:var(--cyan);margin-top:-6px;margin-bottom:10px;">
+            Tổng thời gian đang chạy: —
+          </div>
+
+          <div class="divider-title">Nhiệt độ 3 vùng trên HMI Siemens (°C)</div>
+          <div class="grid-3">
+            <div class="field">
+              <label for="calTempInlet">Inlet (°C)</label>
+              <input type="number" id="calTempInlet" value="-30" step="1" min="-120" max="0" />
+            </div>
+            <div class="field">
+              <label for="calTempLower">Lower (°C)</label>
+              <input type="number" id="calTempLower" value="-59" step="1" min="-120" max="0" />
+            </div>
+            <div class="field">
+              <label for="calTempOutlet">Outlet (°C)</label>
+              <input type="number" id="calTempOutlet" value="-48" step="1" min="-120" max="0" />
+            </div>
+          </div>
+
+          <div class="divider-title">Quạt &amp; Xả khí LN2 thực tế</div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="calFanLevel">Cấp quạt tuần hoàn</label>
+              <select id="calFanLevel">
+                <option value="H" selected>High (1500 RPM)</option>
+                <option value="M">Medium (1100–1200 RPM)</option>
+                <option value="L">Low (300–800 RPM)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="calSprayLower">Xả LN2 giữa (s / 10s)</label>
+              <input type="number" id="calSprayLower" value="3" step="1" min="1" max="10" />
+            </div>
+          </div>
+
+          <div class="divider-title">An toàn vận hành (Tùy chọn theo HMI)</div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="calO2">O2 Level (%)</label>
+              <input type="number" id="calO2" value="18.5" step="0.1" min="0" max="25" />
+            </div>
+            <div class="field">
+              <label for="calLn2Press">LN2 Press (MPa)</label>
+              <input type="number" id="calLn2Press" value="1.27" step="0.05" min="0" max="3" />
+            </div>
+          </div>
+
+          <div class="field" style="margin-top:8px;">
+            <label class="toggle-row">
+              <span style="font-size:12px;font-weight:600;color:var(--text-0);">Đề xuất bộ belt mới chống dồn hàng</span>
+              <input type="checkbox" id="calAntiPileup" checked />
+            </label>
+          </div>
+        </div>
+
+        <!-- CỘT PHẢI: PHẢN HỒI THỜI GIAN & SỐ VÒNG MỚI -->
+        <div class="stack">
+          <div id="calStatusBanner" class="status-banner ok">
+            <div class="status-banner-title">Đang tính toán...</div>
+            <div style="font-size:13px;color:var(--text-1);">—</div>
+          </div>
+
+          <!-- SƠ ĐỒ MÔ PHỎNG HIỆU CHỈNH + HIGHLIGHT ĐỎ NHẸ NEON (ĐẶT TRÊN TOP) -->
+          <div class="card" id="calTunnelCard">
+            <div class="card-head">
+              <div class="card-title">❄️ Mô phỏng đường đi máy &amp; Điểm cần cân chỉnh / đang vướng</div>
+              <span class="card-tag" id="calDiagramTag">Highlight đỏ neon</span>
+            </div>
+            <div class="tunnel-svg-wrap" id="calTunnelSvg"></div>
+            <div class="neon-summary-bar" id="calNeonSummary"></div>
+          </div>
+
+          <div class="kpi-strip">
+            <div class="kpi-box">
+              <div class="kpi-label">Thời gian đang chạy</div>
+              <div class="kpi-val" id="calKpiActTime">—</div>
+              <div class="kpi-sub" id="calKpiActCore">Tâm thực tế: —°C</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">Thời gian hợp lý đề xuất</div>
+              <div class="kpi-val cyan" id="calKpiNewTime">—</div>
+              <div class="kpi-sub" id="calKpiTargetSub">Để đạt tâm -11.5°C</div>
+            </div>
+            <div class="kpi-box" id="calKpiDeltaBox">
+              <div class="kpi-label">Cần điều chỉnh thêm</div>
+              <div class="kpi-val amber" id="calKpiDeltaTime">—</div>
+              <div class="kpi-sub">So với mẻ vừa chạy</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">Khung thời gian đạt chuẩn</div>
+              <div class="kpi-val green" id="calKpiWindowTime" style="font-size:16px;padding-top:4px;">—</div>
+              <div class="kpi-sub" id="calKpiWindowSub">Ứng với -10°C đến -13°C</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">🔄 Bộ số vòng 3 Băng tải MỚI đề xuất cài lại</div>
+              <span class="card-tag" id="calBeltTag">Chỉnh nhanh trên PLC</span>
+            </div>
+            <div class="belt-grid" id="calBeltCards"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">💡 Khuyến nghị phối hợp &amp; Cảnh báo an toàn</div>
+              <span class="card-tag">Phản hồi vận hành</span>
+            </div>
+            <div class="alert-list" id="calAlerts"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">📈 Đường cong hạ nhiệt dự kiến sau khi điều chỉnh băng tải</div>
+              <span class="card-tag">Hiệu chỉnh thực nghiệm</span>
+            </div>
+            <div class="chart-box">
+              <canvas id="calCoolingChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         TAB 03: BẢNG TRA & MÔ PHỎNG 3 BĂNG TẢI + HỒ SƠ XOÀI CAM RANH
+         ================================================================ -->
+    <section id="tab-belts" class="tab-panel">
+      <div class="stack">
+        <!-- BỘ MÔ PHỎNG KÉO THỬ 3 BELT -->
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">🎛️ Tính nhanh thời gian &amp; Kiểm tra dồn hàng theo số vòng 3 Belt</div>
+            <button type="button" class="btn-secondary" id="btnAutoSyncManual">✨ Tự cân bằng vận tốc 3 tầng</button>
+          </div>
+
+          <div class="grid-3">
+            <div class="hmi-box">
+              <div class="hmi-box-title">Belt 1 — 11.912 m (Tầng trên)</div>
+              <div class="grid-2" style="align-items:center;margin-bottom:8px;">
+                <input type="number" id="manV1" value="250" min="100" max="2000" step="10" />
+                <div style="text-align:right;font-family:var(--mono);font-size:15px;font-weight:800;color:var(--cyan);" id="manT1">—</div>
+              </div>
+              <input type="range" id="manR1" min="100" max="2000" step="10" value="250" />
+              <div style="font-family:var(--mono);font-size:11.5px;color:var(--text-2);margin-top:4px;" id="manS1">Vận tốc: — m/phút</div>
+            </div>
+
+            <div class="hmi-box">
+              <div class="hmi-box-title">Belt 2 — 8.886 m (Tầng giữa)</div>
+              <div class="grid-2" style="align-items:center;margin-bottom:8px;">
+                <input type="number" id="manV2" value="530" min="100" max="1500" step="10" />
+                <div style="text-align:right;font-family:var(--mono);font-size:15px;font-weight:800;color:var(--accent);" id="manT2">—</div>
+              </div>
+              <input type="range" id="manR2" min="100" max="1500" step="10" value="530" />
+              <div style="font-family:var(--mono);font-size:11.5px;color:var(--text-2);margin-top:4px;" id="manS2">Vận tốc: — m/phút</div>
+            </div>
+
+            <div class="hmi-box">
+              <div class="hmi-box-title">Belt 3 — 10.450 m (Tầng dưới)</div>
+              <div class="grid-2" style="align-items:center;margin-bottom:8px;">
+                <input type="number" id="manV3" value="560" min="100" max="1500" step="10" />
+                <div style="text-align:right;font-family:var(--mono);font-size:15px;font-weight:800;color:var(--green);" id="manT3">—</div>
+              </div>
+              <input type="range" id="manR3" min="100" max="1500" step="10" value="560" />
+              <div style="font-family:var(--mono);font-size:11.5px;color:var(--text-2);margin-top:4px;" id="manS3">Vận tốc: — m/phút</div>
+            </div>
+          </div>
+
+          <div class="kpi-strip" style="margin-top:14px;">
+            <div class="kpi-box">
+              <div class="kpi-label">Tổng thời gian 3 tầng</div>
+              <div class="kpi-val cyan" id="manTotalTime">—</div>
+              <div class="kpi-sub">Dải máy: 2p03s → 29p59s</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">Vận tốc trung bình</div>
+              <div class="kpi-val" id="manAvgSpeed">—</div>
+              <div class="kpi-sub">Tổng chiều dài 31.25 m</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">Tỉ lệ tốc độ B1 / B2</div>
+              <div class="kpi-val" id="manRatio12">—</div>
+              <div class="kpi-sub">Lý tưởng ≤ 1.05×</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">Tỉ lệ tốc độ B2 / B3</div>
+              <div class="kpi-val" id="manRatio23">—</div>
+              <div class="kpi-sub">Lý tưởng ≤ 1.05×</div>
+            </div>
+          </div>
+
+          <div id="manPileupAlert" class="alert-list" style="margin-top:12px;"></div>
+        </div>
+
+        <div class="two-col" style="grid-template-columns: 1.15fr 1fr;">
+          <!-- BẢNG THỰC ĐO GỐC 3 BELT -->
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">📊 Bảng đo thực tế gốc của nhà máy (Số vòng v ↔ Thời gian)</div>
+              <span class="card-tag">Calibration Base</span>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table" id="calibrationTable">
+                <thead>
+                  <tr>
+                    <th>Số vòng (v)</th>
+                    <th>Belt 1 (11.91m)</th>
+                    <th>V1 (m/p)</th>
+                    <th>Belt 2 (8.89m)</th>
+                    <th>V2 (m/p)</th>
+                    <th>Belt 3 (10.45m)</th>
+                    <th>V3 (m/p)</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- ĐƯỜNG CONG NHIỆT DUNG RIÊNG HIỆU DỤNG XOÀI CAM RANH -->
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">🥭 Hồ sơ nhiệt dung riêng hiệu dụng — Xoài Cam Ranh</div>
+              <span class="card-tag">Nguyễn Việt Dũng (2014)</span>
+            </div>
+            <div class="chart-box" style="height:240px;">
+              <canvas id="eshChart"></canvas>
+            </div>
+            <div class="alert-list" id="productThermalNotes" style="margin-top:12px;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="app-footer">
+      <div><strong>SPEEDCRYO OPS v1.0</strong> — Hệ thống hỗ trợ vận hành máy cấp đông Nitơ 3 tầng JSSD-11 (Static Web App — Không cần mở máy chủ).</div>
+      <div>Dữ liệu chuẩn: Bản đo 3 Belt thực tế • HMI Siemens Smart Line V26.1 • Nhiệt học Xoài Cam Ranh (Nguyễn Việt Dũng, 2014).</div>
+    </footer>
+  </main>
+
+  <script src="js/data-base.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
