@@ -118,7 +118,7 @@ body.light-theme .hud-scanlines {
   align-items: center;
   justify-content: space-between;
   gap: 14px;
-  padding: 12px clamp(14px, 3vw, 32px);
+  padding: 12px clamp(12px, 2.5vw, 24px) 12px 10px;
   background: rgba(5, 10, 20, 0.92);
   backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--border);

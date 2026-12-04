@@ -191,7 +191,7 @@ window.SPEEDCRYO_DB = {
   products: [
     {
       id: 'mango-camranh',
-      name: 'Xoài tươi (Xoài Cam Ranh)',
+      name: 'Xoài tươi',
       category: 'Trái cây tươi IQF',
       status: 'active',
       referenceSource:
