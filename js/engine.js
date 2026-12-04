@@ -530,17 +530,17 @@ window.SpeedCryoEngine = (function () {
     if (beltPlan.limitStatus === 'exceeds_max_time') {
       advisories.push({
         level: 'warn',
-        text: `Thời gian cấp đông lý thuyết (${formatSeconds(requiredSec)}) vượt mức chạy chậm tối đa của 3 belt (${formatSeconds(beltPlan.maxMachineSec)} tại 100v). Khuyến nghị chuyển sang chế độ "Tăng tốc năng suất" hoặc giảm độ dày miếng cắt.`,
+        text: `Thời gian cấp đông lý thuyết (${formatSeconds(requiredSec)}) vượt mức chạy chậm tối đa của 3 belt (${formatSeconds(beltPlan.maxMachineSec)} tại 100v). Khuyến nghị chuyển sang chế độ "Tối đa an toàn (-40°C)" (tuyệt đối không hạ nhiệt dưới -40°C để bảo vệ lò xo khuôn) hoặc giảm độ dày khuôn/liệu.`,
       });
     } else if (beltPlan.limitStatus === 'below_min_time') {
       advisories.push({
         level: 'info',
-        text: `Sản phẩm mỏng, hạ nhiệt rất nhanh (${formatSeconds(requiredSec)}). Có thể chuyển sang chế độ "Tiết kiệm LN2" để tiết kiệm nitơ lỏng.`,
+        text: `Sản phẩm mỏng, hạ nhiệt rất nhanh (${formatSeconds(requiredSec)}). Có thể chuyển sang chế độ "Tiết kiệm LN2" (-30/-34/-32°C) để tiết kiệm nitơ lỏng.`,
       });
     } else {
       advisories.push({
         level: 'ok',
-        text: `Thông số nằm gọn trong dải tối ưu của máy JSSD-11 — nhiệt độ buồng êm (không âm quá sâu), tiết kiệm LN2 và giữ cấu trúc thịt ${product.name.toLowerCase()}.`,
+        text: `Thông số cân bằng chuẩn & an toàn (tất cả vùng nhiệt ≥ -40°C theo Sổ tay SpeedCryo — bảo vệ lò xo khuôn, tiết kiệm LN2 và giữ cấu trúc ${product.name.toLowerCase()}).`,
       });
     }
 
@@ -568,6 +568,15 @@ window.SpeedCryoEngine = (function () {
         ? Math.max(0, tExitCrystal - tEnterCrystal)
         : null;
 
+    // Kiểm tra độ cứng định hình tại cuối Belt 1 (trước Trạm Tháo khuôn Demolding 1 & 2)
+    const demoldCheck = evaluateDemoldingAtBelt1(sim, thermal, db.machine.safety);
+    if (!demoldCheck.ready) {
+      advisories.push({
+        level: 'warn',
+        text: demoldCheck.message,
+      });
+    }
+
     return {
       product,
       cut,
@@ -587,9 +596,12 @@ window.SpeedCryoEngine = (function () {
         hEff: Number(hInfo.hEff.toFixed(1)),
         avgSprayDutyPct: Math.round(hInfo.avgDuty * 100),
         crystalZoneSec,
+        demoldCheck,
       },
       hmiSettings: {
         temps: zTemps,
+        overCoolingLimitC:
+          mode.overCoolingLimitC || db.machine.safety.recommendedOverCoolingLimitC,
         fan: {
           top: {
             level: mode.fan.top,
@@ -611,6 +623,36 @@ window.SpeedCryoEngine = (function () {
       beltPlan,
       simulation: sim,
       advisories,
+    };
+  }
+
+  /**
+   * Đánh giá trạng thái cấp đông định hình ở cuối Belt 1 (ngay trước Trạm Tháo khuôn Demolding 1 & 2).
+   */
+  function evaluateDemoldingAtBelt1(sim, thermal, safety) {
+    const t1End = sim.t1EndSec;
+    let closest = sim.points[0];
+    let minDiff = Infinity;
+    for (const pt of sim.points) {
+      const diff = Math.abs(pt.timeSec - t1End);
+      if (diff < minDiff) {
+        minDiff = diff;
+        closest = pt;
+      }
+    }
+    const endTempC = closest.tempC;
+    const icePct = Number((getIceFraction(endTempC, thermal) * 100).toFixed(1));
+    const ready =
+      endTempC <= safety.demoldMaxTempC && icePct >= safety.demoldMinIcePct;
+
+    return {
+      endBelt1TempC: endTempC,
+      endBelt1IcePct: icePct,
+      ready,
+      level: ready ? 'ok' : 'warn',
+      message: ready
+        ? `Cuối Belt 1 đạt ${endTempC}°C (~${icePct}% đông định hình) — Đủ độ cứng để tháo khuôn (Demolding 1 & 2) sạch, không biến dạng.`
+        : `Lưu ý tháo khuôn: Cuối Belt 1 mới đạt ${endTempC}°C (~${icePct}% đông), có nguy cơ dính khuôn hoặc biến dạng khi qua Demolding 1 & 2. Nên giảm tốc Indexing (Belt 1) hoặc tăng nhẹ quạt / thổi khô khuôn (Mould Air Blow) trước khi rót.`,
     };
   }
 
@@ -692,13 +734,31 @@ window.SpeedCryoEngine = (function () {
       };
     }
 
-    // 2. Tính Enthalpy thực tế đã rút & Enthalpy yêu cầu
+    // 2. Kiểm tra giới hạn cứng -40°C theo Sổ tay LN2 V3.0 (bảo vệ lò xo khuôn)
+    const minSafeC = db.machine.safety.minSetpointC; // -40°C
+    const inletTooLow = tInletCh < minSafeC;
+    const lowerTooLow = tLowerCh < minSafeC;
+    const outletTooLow = tOutletCh < minSafeC;
+    const anyZoneBelowMin = inletTooLow || lowerTooLow || outletTooLow;
+    const anyZoneExtremeSpring =
+      tInletCh <= db.machine.safety.localSpringDangerC ||
+      tLowerCh <= db.machine.safety.localSpringDangerC ||
+      tOutletCh <= db.machine.safety.localSpringDangerC;
+
+    // Nhiệt độ buồng mục tiêu sau khi cân bằng an toàn (tuyệt đối không cài dưới -40°C)
+    const safeInletCh = Math.max(minSafeC, tInletCh);
+    const safeLowerCh = Math.max(minSafeC, tLowerCh);
+    const safeOutletCh = Math.max(minSafeC, tOutletCh);
+    const tChamberSafe =
+      w1 * safeInletCh + w2 * safeLowerCh + w3 * safeOutletCh;
+
+    // 3. Tính Enthalpy thực tế đã rút & Enthalpy yêu cầu
     const dHAct = getDeltaH(tInAct, tCoreAct, thermal);
     const dHReqIdeal = getDeltaH(tInAct, targetIdeal, thermal);
-    const dHReqMinTime = getDeltaH(tInAct, targetMax, thermal); // -10°C (nhanh nhất trong dải đạt)
-    const dHReqMaxTime = getDeltaH(tInAct, targetMin, thermal); // -13°C (lâu nhất trong dải đạt)
+    const dHReqMinTime = getDeltaH(tInAct, targetMax, thermal); // -10°C
+    const dHReqMaxTime = getDeltaH(tInAct, targetMin, thermal); // -13°C
 
-    // 3. Tính hiệu nhiệt độ dẫn động LMTD thực tế & mục tiêu
+    // 4. Tính hiệu nhiệt độ dẫn động LMTD thực tế & mục tiêu (theo nhiệt độ buồng AN TOÀN ≥ -40°C!)
     const dTAct = computeEffectiveDeltaT(
       tInAct,
       tCoreAct,
@@ -708,101 +768,121 @@ window.SpeedCryoEngine = (function () {
     const dTReqIdeal = computeEffectiveDeltaT(
       tInAct,
       targetIdeal,
-      tChamberAct,
+      tChamberSafe,
       thermal.initialFreezingPointC
     );
     const dTReqMinTime = computeEffectiveDeltaT(
       tInAct,
       targetMax,
-      tChamberAct,
+      tChamberSafe,
       thermal.initialFreezingPointC
     );
     const dTReqMaxTime = computeEffectiveDeltaT(
       tInAct,
       targetMin,
-      tChamberAct,
+      tChamberSafe,
       thermal.initialFreezingPointC
     );
 
-    // 4. Suy ngược thời gian ngâm hợp lý (hấp thụ hoàn toàn sai số độ dày, tải băng, áp suất thực tế!)
+    // 5. Suy ngược thời gian ngâm hợp lý (đồng thời bù thời gian nếu phải nâng buồng từ < -40°C lên -40°C!)
     const factorIdeal = (dHReqIdeal / dHAct) * (dTAct / dTReqIdeal);
     const factorMinTime = (dHReqMinTime / dHAct) * (dTAct / dTReqMinTime);
     const factorMaxTime = (dHReqMaxTime / dHAct) * (dTAct / dTReqMaxTime);
 
     const newIdealSec = tActSec * factorIdeal;
-    const newMinSec = tActSec * factorMinTime; // để chạm -10°C
-    const newMaxSec = tActSec * factorMaxTime; // để chạm -13°C
+    const newMinSec = tActSec * factorMinTime;
+    const newMaxSec = tActSec * factorMaxTime;
     const deltaSec = newIdealSec - tActSec;
 
-    // 5. Đánh giá trạng thái mẻ đo thực tế
+    // 6. Đánh giá trạng thái mẻ đo thực tế
     let status = 'ok';
     let statusTitle = 'ĐẠT CHUẨN NHIỆT ĐỘ SẢN PHẨM';
     let statusDesc = `Nhiệt độ tâm đầu ra (${tCoreAct}°C) nằm gọn trong dải yêu cầu (${targetMin}°C đến ${targetMax}°C).`;
 
     if (tCoreAct > targetMax) {
       status = 'too_warm';
-      statusTitle = 'CHƯA ĐỦ LẠNH — CẦN TĂNG THỜI GIAN NGÂM';
-      statusDesc = `Tâm sản phẩm đang ở ${tCoreAct}°C, còn ấm hơn ngưỡng yêu cầu (${targetMax}°C) là ${(tCoreAct - targetMax).toFixed(1)}°C. Cần giảm tốc độ băng tải để tăng thêm ${formatSeconds(deltaSec)}.`;
+      statusTitle = anyZoneBelowMin
+        ? 'CHƯA ĐỦ LẠNH & VƯỢT GIỚI HẠN BUỒNG -40°C'
+        : 'CHƯA ĐỦ LẠNH — CẦN TĂNG THỜI GIAN NGÂM';
+      statusDesc = anyZoneBelowMin
+        ? `Tâm sản phẩm đang ở ${tCoreAct}°C (còn ấm hơn ${targetMax}°C) trong khi buồng đông có vùng thấp hơn -40°C (nguy cơ kẹt/hỏng lò xo khuôn!). Hệ thống đã tự cân bằng lại: nâng vùng vi phạm về ≥ -40°C và tính lại thời gian ngâm cần tăng thêm ${formatSeconds(deltaSec)}.`
+        : `Tâm sản phẩm đang ở ${tCoreAct}°C, còn ấm hơn ngưỡng yêu cầu (${targetMax}°C) là ${(tCoreAct - targetMax).toFixed(1)}°C. Cần giảm tốc độ băng tải để tăng thêm ${formatSeconds(deltaSec)}.`;
     } else if (tCoreAct < targetMin) {
       status = 'too_cold';
-      statusTitle = 'QUÁ LẠNH — CÓ THỂ TĂNG TỐC TIẾT KIỆM LN2';
-      statusDesc = `Tâm sản phẩm đạt ${tCoreAct}°C (sâu hơn ngưỡng ${targetMin}°C là ${(targetMin - tCoreAct).toFixed(1)}°C). Có thể tăng tốc băng tải bớt ${formatSeconds(Math.abs(deltaSec))} để tăng năng suất & giảm tiêu hao nitơ.`;
+      statusTitle = anyZoneBelowMin
+        ? 'QUÁ LẠNH & VƯỢT GIỚI HẠN BUỒNG -40°C'
+        : 'QUÁ LẠNH — CÓ THỂ TĂNG TỐC TIẾT KIỆM LN2';
+      statusDesc = anyZoneBelowMin
+        ? `Tâm sản phẩm ở ${tCoreAct}°C và buồng đông đang cài sâu dưới -40°C (nguy cơ hỏng lò xo khuôn!). Khuyến nghị nâng buồng về ≥ -40°C và điều chỉnh băng tải theo mốc cân bằng mới (${formatDeltaSeconds(deltaSec)}).`
+        : `Tâm sản phẩm đạt ${tCoreAct}°C (sâu hơn ngưỡng ${targetMin}°C là ${(targetMin - tCoreAct).toFixed(1)}°C). Có thể tăng tốc băng tải bớt ${formatSeconds(Math.abs(deltaSec))} để tăng năng suất & giảm tiêu hao nitơ.`;
+    } else if (anyZoneBelowMin) {
+      status = 'too_warm';
+      statusTitle = 'CẢNH BÁO AN TOÀN — BUỒNG ĐÔNG ĐANG THẤP HƠN -40°C';
+      statusDesc = `Dù tâm sản phẩm đạt ${tCoreAct}°C, nhưng buồng đông có vùng thấp hơn giới hạn cấm -40°C của nhà sản xuất (rất dễ làm kẹt/hỏng lò xo khuôn!). Cần nâng các vùng vi phạm lên -40°C và bù thời gian ngâm (${formatDeltaSeconds(deltaSec)}) bằng 3 băng tải bên dưới.`;
     }
 
-    // 6. Giải bộ số vòng mới cho 3 băng tải
+    // 7. Giải bộ số vòng mới cho 3 băng tải
     const recommendedBelts = solveBeltsForTime(newIdealSec, {
       antiPileup,
       roundStep: 10,
     });
 
-    // 7. Đề xuất chỉnh phụ (Quạt / Xả LN2 / Nhiệt độ buồng) khi cần thiết
+    // 8. Đề xuất chỉnh phụ (Quạt / Xả LN2 / Nhiệt độ buồng — TUYỆT ĐỐI KHÔNG HẠ DƯỚI -40°C)
     const extraSuggestions = [];
     const hActInfo = computeEffectiveH(
       { top: fanAct, left: fanAct, right: fanAct },
       { inlet: sprayInAct, lower: sprayLoAct, outlet: sprayOutAct }
     );
 
-    if (recommendedBelts.limitStatus === 'exceeds_max_time') {
-      // Băng tải đã chậm hết cỡ (100v) mà vẫn chưa đủ lạnh -> đề xuất hạ nhẹ nhiệt độ buồng hoặc tăng quạt/xả
-      const shortfallRatio = newIdealSec / recommendedBelts.maxMachineSec;
-      const neededChamberTemp = Math.max(
-        -80,
-        Math.round(
-          targetIdeal - (targetIdeal - tChamberAct) * shortfallRatio
-        )
-      );
+    if (anyZoneBelowMin) {
+      const violZones = [];
+      if (inletTooLow) violZones.push(`Inlet (${tInletCh}°C → -40°C)`);
+      if (lowerTooLow) violZones.push(`Lower (${tLowerCh}°C → -40°C)`);
+      if (outletTooLow) violZones.push(`Outlet (${tOutletCh}°C → -40°C)`);
       extraSuggestions.push({
         level: 'danger',
-        text: `Thời gian cần thiết (${formatSeconds(newIdealSec)}) vượt ngưỡng chạy chậm nhất của 3 belt (${formatSeconds(recommendedBelts.maxMachineSec)} tại 100v). Khuyến nghị: giữ 3 belt ở 100v và hạ nhẹ buồng giữa (Tunnel Lower) xuống khoảng ${neededChamberTemp - 6}°C (trung bình ~${neededChamberTemp}°C)${fanAct !== 'H' ? ' + bật Quạt lên mức High (1500 RPM)' : ''} + tăng Spray Duration thêm 1s/chu kỳ.`,
+        text: `NGUY HIỂM DANGER (Sổ tay SpeedCryo V3.0): Vùng ${violZones.join(', ')} đang thấp hơn giới hạn dưới -40°C! ${anyZoneExtremeSpring ? 'Nhiệt độ đã chạm vùng ≤ -60°C — nguy cơ rất cao kẹt lò xo khuôn! ' : ''}Nâng ngay về ≥ -40°C và kiểm tra Over Cooling Limit (~12–15°C) để bảo vệ lò xo khuôn.`,
+      });
+    }
+
+    if (recommendedBelts.limitStatus === 'exceeds_max_time') {
+      const canCoolMoreSafely =
+        safeInletCh > -38 || safeLowerCh > -40 || safeOutletCh > -40;
+      const chamberAdvice = canCoolMoreSafely
+        ? 'hạ các vùng buồng đông về sát mức tối đa an toàn -38°C / -40°C / -40°C (TUYỆT ĐỐI không dưới -40°C)'
+        : 'giữ mức trần an toàn -40°C (tuyệt đối không hạ sâu hơn để tránh hỏng lò xo khuôn)';
+      extraSuggestions.push({
+        level: 'danger',
+        text: `Thời gian cần thiết (${formatSeconds(newIdealSec)}) vượt ngưỡng chạy chậm nhất của 3 belt (${formatSeconds(recommendedBelts.maxMachineSec)} tại 100v). Khuyến nghị: ${chamberAdvice}${fanAct !== 'H' ? ' + bật Quạt tuần hoàn lên High (1500 RPM)' : ''} + tăng Spray Duration thêm 1s/chu kỳ + kiểm tra áp suất/mức bồn LN2 & độ dày lượng rót (Deposit Stroke).`,
       });
     } else if (status === 'too_warm') {
       if (fanAct !== 'H') {
         extraSuggestions.push({
           level: 'info',
-          text: `Ngoài giảm tốc độ băng tải, bạn có thể tăng Quạt tuần hoàn từ mức ${fanAct} lên High (1500 RPM) để rút ngắn thêm ~15–20% thời gian ngâm mà không cần hạ sâu nhiệt độ buồng.`,
+          text: `Ngoài điều chỉnh băng tải trên màn hình Schneider, bạn có thể chuyển Quạt tuần hoàn trên màn hình Siemens từ cấp ${fanAct} lên High (chỉ chọn cấp L/M/H, không tự sửa RPM) để tăng đối lưu ~15–20% mà không cần hạ sâu nhiệt độ buồng.`,
         });
       }
       if (sprayLoAct.spray / sprayLoAct.cycle < 0.35) {
         extraSuggestions.push({
           level: 'info',
-          text: `Chu kỳ xả LN2 vùng giữa đang khá nhẹ (${sprayLoAct.spray}s/${sprayLoAct.cycle}s). Nếu nhiệt buồng bị tụt khi nạp hàng dày, có thể tăng Spray vùng giữa lên ${sprayLoAct.spray + 1}s/${sprayLoAct.cycle}s.`,
+          text: `Nhịp xả LN2 vùng giữa đang nhẹ (${sprayLoAct.spray}s/${sprayLoAct.cycle}s). Nếu nhiệt buồng không giữ kịp mức cài đặt khi nạp hàng liên tục, có thể tăng Spray vùng giữa lên ${sprayLoAct.spray + 1}s/${sprayLoAct.cycle}s.`,
         });
       }
-    } else if (status === 'too_cold') {
+    } else if (status === 'too_cold' && !anyZoneBelowMin) {
       extraSuggestions.push({
         level: 'ok',
-        text: `Nếu không muốn tăng tốc băng tải (giữ nguyên nhịp nạp liệu), bạn có thể giảm nhẹ Spray Duration bớt 1s hoặc nâng nhiệt độ buồng giữa ấm thêm 5–8°C để tiết kiệm LN2 trực tiếp.`,
+        text: `Nếu không muốn tăng tốc băng tải (giữ nguyên nhịp rót/tháo khuôn trên màn hình Schneider), có thể giảm nhẹ Spray Duration bớt 1s hoặc nâng nhiệt độ buồng ấm thêm 3–5°C (VD -32°C / -35°C) để tiết kiệm LN2 trực tiếp.`,
       });
     }
 
     if (actualBelts.pileupLevel !== 'ok') {
       extraSuggestions.push({
         level: actualBelts.pileupLevel,
-        text: `Băng tải hiện tại đang có lệch tốc độ: ${actualBelts.pileupMessage} Bộ số vòng đề xuất bên dưới đã tự cân bằng lại vận tốc 3 tầng.`,
+        text: `Băng tải hiện tại đang lệch nhịp tháo khuôn/vận chuyển: ${actualBelts.pileupMessage} Bộ số vòng đề xuất bên dưới đã tự cân bằng lại vận tốc 3 tầng (nhập trên màn hình Schneider → Indexing & Demolding).`,
       });
     }
 
-    // 8. Kiểm tra an toàn O2 & áp suất LN2 (nếu vận hành có nhập)
+    // 9. Kiểm tra an toàn O2 (chuẩn Sổ tay V3.0: 20.9% bình thường, 17% giới hạn an toàn người) & áp suất LN2
     const safetyAlerts = [];
     const o2Val =
       input.o2Percent !== '' && input.o2Percent !== undefined
@@ -817,17 +897,17 @@ window.SpeedCryoEngine = (function () {
       if (o2Val < db.machine.safety.o2DangerLow) {
         safetyAlerts.push({
           level: 'danger',
-          text: `NGUY HIỂM NỒNG ĐỘ OXY THẤP (${o2Val}% < 18.0%): Kiểm tra ngay quạt hút thải (Exhaust Fan), thông gió khu vực máy và rò rỉ đường ống LN2!`,
+          text: `NGUY HIỂM NGẠT THỞ — OXY DƯỚI NGƯỠNG AN TOÀN (${o2Val}% < 17.0%): Thông gió ngay lập tức, sơ tán nhân sự ra nơi thoáng khí, kiểm tra rò rỉ đường ống LN2 và quạt hút thải (Exhaust Fan)! Không tiếp tục sản xuất trước khi Oxy trở lại bình thường (~20.9%).`,
         });
       } else if (o2Val < db.machine.safety.o2WarnLow) {
         safetyAlerts.push({
           level: 'warn',
-          text: `Cảnh báo Oxy khu vực máy đang thấp (${o2Val}% < 19.5%): Nên tăng tốc quạt hút thải (Inlet/Outlet Exhaust Fan) hoặc kiểm tra hệ thống thông gió xưởng.`,
+          text: `Cảnh báo sớm Oxy môi trường giảm (${o2Val}% < 19.5%; chuẩn ~20.9%, nguy hiểm < 17%): Kiểm tra quạt hút thải (Inlet/Outlet Exhaust Fan) duy trì áp suất âm hầm, kiểm tra thông gió xưởng và rò rỉ van/ống LN2.`,
         });
       } else {
         safetyAlerts.push({
           level: 'ok',
-          text: `Nồng độ Oxy an toàn (${o2Val}% ≥ 19.5%).`,
+          text: `Nồng độ Oxy an toàn (${o2Val}% ≥ 19.5%; không khí chuẩn ~20.9%, ngưỡng nguy hiểm < 17%).`,
         });
       }
     }
@@ -836,12 +916,12 @@ window.SpeedCryoEngine = (function () {
       if (pressVal < db.machine.safety.ln2PressLowMpa) {
         safetyAlerts.push({
           level: 'warn',
-          text: `Áp suất LN2 thấp (${pressVal} MPa < 0.3 MPa): Lưu lượng phun yếu, buồng đông khó giữ nhiệt khi nạp hàng liên tục.`,
+          text: `Áp suất LN2 thấp (${pressVal} MPa < 0.3 MPa): Hiệu quả làm lạnh suy giảm — cần kiểm tra mức bồn & tăng áp ngay (Sổ tay V3.0 Mục 4.4).`,
         });
       } else if (pressVal > db.machine.safety.ln2PressNormalMaxMpa) {
         safetyAlerts.push({
           level: 'warn',
-          text: `Áp suất đường ống LN2 cao (${pressVal} MPa > 1.6 MPa): Kiểm tra van điều áp bồn chứa LN2.`,
+          text: `Áp suất LN2 cao (${pressVal} MPa > 1.6 MPa): Kiểm tra bồn chứa và xả áp an toàn theo Sổ tay V3.0 Mục 4.4.`,
         });
       } else {
         safetyAlerts.push({
@@ -851,25 +931,55 @@ window.SpeedCryoEngine = (function () {
       }
     }
 
-    // Mô phỏng đường cong hạ nhiệt với thời gian mới
+    // Mô phỏng đường cong hạ nhiệt với bộ thông số AN TOÀN đã cân bằng (≥ -40°C)
     const simulation = simulateCoolingCurve({
       tIn: tInAct,
       tTarget: targetIdeal,
       thermal,
       beltEval: recommendedBelts,
-      zoneTemps: { inlet: tInletCh, lower: tLowerCh, outlet: tOutletCh },
+      zoneTemps: {
+        inlet: safeInletCh,
+        lower: safeLowerCh,
+        outlet: safeOutletCh,
+      },
     });
 
-    // 9. Tổng hợp bản đồ các điểm CẦN CÂN CHỈNH / ĐANG VƯỚNG để highlight đỏ nhẹ neon
+    // Kiểm tra định hình cuối Belt 1 trước Trạm Tháo khuôn
+    const demoldCheck = evaluateDemoldingAtBelt1(
+      simulation,
+      thermal,
+      db.machine.safety
+    );
+    if (!demoldCheck.ready) {
+      extraSuggestions.push({
+        level: 'warn',
+        text: demoldCheck.message,
+      });
+    }
+
+    // 10. Tổng hợp bản đồ các điểm CẦN CÂN CHỈNH / ĐANG VƯỚNG để highlight đỏ nhẹ neon
     const oldVs = [v1Act, v2Act, v3Act];
     const summaryTags = [];
+
+    if (inletTooLow) {
+      summaryTags.push(`CẤM <-40°C: Nâng Inlet ${tInletCh}°C → -40°C`);
+    }
+    if (lowerTooLow) {
+      summaryTags.push(`CẤM <-40°C: Nâng Lower ${tLowerCh}°C → -40°C`);
+    }
+    if (outletTooLow) {
+      summaryTags.push(`CẤM <-40°C: Nâng Outlet ${tOutletCh}°C → -40°C`);
+    }
+
     const beltHighlights = recommendedBelts.belts.map((b, idx) => {
       const oldV = Math.round(oldVs[idx]);
       const deltaV = b.v - oldV;
       const changed = Math.abs(deltaV) >= 10;
       const hitMinLimit =
         recommendedBelts.limitStatus === 'exceeds_max_time' ||
-        (b.v <= b.minV && idx === 0 && recommendedBelts.ratio12 > db.machine.safety.beltPileupRatioWarn);
+        (b.v <= b.minV &&
+          idx === 0 &&
+          recommendedBelts.ratio12 > db.machine.safety.beltPileupRatioWarn);
       const hitMaxLimit = recommendedBelts.limitStatus === 'below_min_time';
       const constrained = hitMinLimit || hitMaxLimit;
 
@@ -877,13 +987,18 @@ window.SpeedCryoEngine = (function () {
       if (constrained && changed) {
         badge = `VƯỚNG BIÊN & CHỈNH ${deltaV > 0 ? '+' : ''}${deltaV}v`;
       } else if (constrained) {
-        badge = b.v <= b.minV ? 'VƯỚNG BIÊN CHẬM 100v' : `VƯỚNG BIÊN NHANH ${b.maxV}v`;
+        badge =
+          b.v <= b.minV
+            ? 'VƯỚNG BIÊN CHẬM 100v'
+            : `VƯỚNG BIÊN NHANH ${b.maxV}v`;
       } else if (changed) {
         badge = `CẦN CHỈNH ${deltaV > 0 ? '+' : ''}${deltaV}v`;
       }
 
       if (changed) {
-        summaryTags.push(`Belt ${idx + 1}: ${oldV}v → ${b.v}v (${deltaV > 0 ? '+' : ''}${deltaV}v)`);
+        summaryTags.push(
+          `Belt ${idx + 1}: ${oldV}v → ${b.v}v (${deltaV > 0 ? '+' : ''}${deltaV}v)`
+        );
       } else if (constrained) {
         summaryTags.push(`Belt ${idx + 1}: Vướng biên ${b.v}v`);
       }
@@ -909,7 +1024,7 @@ window.SpeedCryoEngine = (function () {
 
     if (recommendedBelts.ratio12 > db.machine.safety.beltPileupRatioWarn) {
       summaryTags.push(
-        `Vướng chuyển tầng B1→B2 (${recommendedBelts.ratio12.toFixed(2)}×)`
+        `Vướng nhịp tháo khuôn B1→B2 (${recommendedBelts.ratio12.toFixed(2)}×)`
       );
     }
     if (recommendedBelts.ratio23 > db.machine.safety.beltPileupRatioWarn) {
@@ -917,40 +1032,52 @@ window.SpeedCryoEngine = (function () {
         `Vướng chuyển tầng B2→B3 (${recommendedBelts.ratio23.toFixed(2)}×)`
       );
     }
-
-    let suggestedLowerTemp = null;
-    const chamberNeedsAdjust = recommendedBelts.limitStatus === 'exceeds_max_time';
-    if (chamberNeedsAdjust) {
-      const shortfallRatio = newIdealSec / recommendedBelts.maxMachineSec;
-      const neededChamberTemp = Math.max(
-        -80,
-        Math.round(targetIdeal - (targetIdeal - tChamberAct) * shortfallRatio)
+    if (!demoldCheck.ready) {
+      summaryTags.push(
+        `Định hình cuối B1 yếu (${demoldCheck.endBelt1TempC}°C) — dễ dính khuôn`
       );
-      suggestedLowerTemp = Math.max(-85, neededChamberTemp - 6);
-      summaryTags.push(`Vướng thời gian: Hạ Lower → ${suggestedLowerTemp}°C`);
+    }
+
+    const chamberLowerNeedsCool =
+      recommendedBelts.limitStatus === 'exceeds_max_time' && safeLowerCh > -40;
+    const chamberLowerAlert = lowerTooLow || chamberLowerNeedsCool;
+    const suggestedLowerTemp = lowerTooLow
+      ? -40
+      : chamberLowerNeedsCool
+      ? -40
+      : null;
+    if (chamberLowerNeedsCool) {
+      summaryTags.push(`Hạ Lower về mức an toàn tối đa -40°C`);
     }
 
     const fanNeedsBoost =
       (status === 'too_warm' && fanAct !== 'H') ||
-      (chamberNeedsAdjust && fanAct !== 'H');
+      (recommendedBelts.limitStatus === 'exceeds_max_time' && fanAct !== 'H');
     if (fanNeedsBoost) {
-      summaryTags.push(`Quạt tuần hoàn: ${fanAct} → High (1500 RPM)`);
+      summaryTags.push(`Quạt tuần hoàn (Siemens): ${fanAct} → High`);
     }
 
     const sprayNeedsBoost =
-      (chamberNeedsAdjust && sprayLoAct.spray < sprayLoAct.cycle - 2) ||
+      (recommendedBelts.limitStatus === 'exceeds_max_time' &&
+        sprayLoAct.spray < sprayLoAct.cycle - 2) ||
       (status === 'too_warm' && sprayLoAct.spray / sprayLoAct.cycle < 0.35);
     const suggestedSpray = sprayNeedsBoost
       ? Math.min(sprayLoAct.cycle - 1, sprayLoAct.spray + 1)
       : null;
     if (sprayNeedsBoost) {
-      summaryTags.push(`Xả LN2 giữa: ${sprayLoAct.spray}s → ${suggestedSpray}s/${sprayLoAct.cycle}s`);
+      summaryTags.push(
+        `Xả LN2 giữa: ${sprayLoAct.spray}s → ${suggestedSpray}s/${sprayLoAct.cycle}s`
+      );
     }
 
     const o2Alert =
       o2Val !== null && isFinite(o2Val) && o2Val < db.machine.safety.o2WarnLow;
     if (o2Alert) {
-      summaryTags.push(`O2 thấp (${o2Val}%) → Tăng Exhaust Fan`);
+      const o2Tag =
+        o2Val < db.machine.safety.o2DangerLow
+          ? `NGUY HIỂM O2 (${o2Val}% < 17%) → Sơ tán & thông gió!`
+          : `O2 thấp (${o2Val}% < 19.5%) → Kiểm tra Exhaust Fan`;
+      summaryTags.push(o2Tag);
     }
 
     const ln2PressAlert =
@@ -964,14 +1091,24 @@ window.SpeedCryoEngine = (function () {
 
     const highlights = {
       hasAnyIssue: summaryTags.length > 0,
-      timeNeedsAdjust: status !== 'ok',
+      timeNeedsAdjust: status !== 'ok' || Math.abs(deltaSec) >= 15,
       belts: beltHighlights,
       pileup12,
       pileup23,
+      demoldRisk: !demoldCheck.ready,
+      chamberInlet: {
+        alert: inletTooLow,
+        suggestedTempC: inletTooLow ? -40 : null,
+      },
       chamberLower: {
-        alert: chamberNeedsAdjust,
+        alert: chamberLowerAlert,
         suggestedTempC: suggestedLowerTemp,
       },
+      chamberOutlet: {
+        alert: outletTooLow,
+        suggestedTempC: outletTooLow ? -40 : null,
+      },
+      anyZoneBelowMin,
       fans: {
         alert: fanNeedsBoost,
         currentLevel: fanAct,
@@ -985,6 +1122,7 @@ window.SpeedCryoEngine = (function () {
       },
       exhaustO2: {
         alert: o2Alert,
+        danger: o2Val !== null && o2Val < db.machine.safety.o2DangerLow,
         o2Val,
       },
       ln2Press: {
@@ -1003,6 +1141,7 @@ window.SpeedCryoEngine = (function () {
       actual: {
         belts: actualBelts,
         tChamberAvg: Number(tChamberAct.toFixed(1)),
+        tChamberSafeAvg: Number(tChamberSafe.toFixed(1)),
         tCoreAct,
         dHAct: Number(dHAct.toFixed(1)),
         avgSprayDutyPct: Math.round(hActInfo.avgDuty * 100),
@@ -1011,6 +1150,11 @@ window.SpeedCryoEngine = (function () {
         targetMin,
         targetIdeal,
         targetMax,
+        safeTemps: {
+          inlet: safeInletCh,
+          lower: safeLowerCh,
+          outlet: safeOutletCh,
+        },
         newIdealSec,
         newIdealFormatted: formatSeconds(newIdealSec),
         newMinSec,
@@ -1021,6 +1165,7 @@ window.SpeedCryoEngine = (function () {
         deltaFormatted: formatDeltaSeconds(deltaSec),
         dHReqIdeal: Number(dHReqIdeal.toFixed(1)),
         recommendedBelts,
+        demoldCheck,
       },
       highlights,
       extraSuggestions,

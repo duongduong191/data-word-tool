@@ -149,7 +149,7 @@
     const el = $(containerId);
     if (!el || !opts || !opts.beltEval) return;
 
-    const { beltEval, zoneTemps, fanInfo, sprayInfo, highlights, o2Percent } = opts;
+    const { beltEval, zoneTemps, fanInfo, sprayInfo, highlights, o2Percent, demoldCheck } = opts;
     const hl = highlights || null;
 
     const b1 = beltEval.belts[0];
@@ -180,10 +180,14 @@
     const b3Alert = !!(hl && hl.belts[2].alert);
     const pile12 = !!(hl && hl.pileup12);
     const pile23 = !!(hl && hl.pileup23);
+    const demoldAlert = !!(hl && hl.demoldRisk) || pile12;
     const fanAlert = !!(hl && hl.fans.alert);
     const sprayAlert = !!(hl && hl.sprayLower.alert);
-    const chamberLowerAlert = !!(hl && hl.chamberLower.alert);
+    const chamberInletAlert = !!(hl && hl.chamberInlet && hl.chamberInlet.alert);
+    const chamberLowerAlert = !!(hl && hl.chamberLower && hl.chamberLower.alert);
+    const chamberOutletAlert = !!(hl && hl.chamberOutlet && hl.chamberOutlet.alert);
     const exhaustAlert = !!(hl && hl.exhaustO2.alert);
+    const exhaustDanger = !!(hl && hl.exhaustO2.danger);
     const pressAlert = !!(hl && hl.ln2Press.alert);
 
     const b1Color = b1Alert ? '#ff5c7c' : '#f97316';
@@ -191,31 +195,41 @@
     const b3Color = b3Alert ? '#ff5c7c' : '#10b981';
 
     const b1Label = b1Alert && hl.belts[0].changed
-      ? `BELT 1 (11.91m) • ${hl.belts[0].oldV}v → ${b1.v}v (${b1.timeFormatted} • ${b1.speedMPerMin.toFixed(2)} m/p)  ⟶`
+      ? `BELT 1 / INDEXING (11.91m) • ${hl.belts[0].oldV}v → ${b1.v}v (${b1.timeFormatted})  ⟶`
       : b1Alert && hl.belts[0].constrained
-      ? `BELT 1 (11.91m) • ${b1.v}v [VƯỚNG BIÊN] • ${b1.timeFormatted} • ${b1.speedMPerMin.toFixed(2)} m/p  ⟶`
-      : `BELT 1 (11.91m) • ${b1.v}v • ${b1.timeFormatted} • ${b1.speedMPerMin.toFixed(2)} m/p  ⟶`;
+      ? `BELT 1 / INDEXING (11.91m) • ${b1.v}v [VƯỚNG BIÊN] • ${b1.timeFormatted}  ⟶`
+      : `BELT 1 / INDEXING (11.91m) • ${b1.v}v • ${b1.timeFormatted} • ${b1.speedMPerMin.toFixed(2)} m/p  ⟶`;
 
     const b2Label = b2Alert && hl.belts[1].changed
-      ? `⟵  BELT 2 (8.89m) • ${hl.belts[1].oldV}v → ${b2.v}v (${b2.timeFormatted} • ${b2.speedMPerMin.toFixed(2)} m/p)`
-      : `⟵  BELT 2 (8.89m) • ${b2.v}v • ${b2.timeFormatted} • ${b2.speedMPerMin.toFixed(2)} m/p`;
+      ? `⟵  BELT 2 / L2 (8.89m) • ${hl.belts[1].oldV}v → ${b2.v}v (${b2.timeFormatted})`
+      : `⟵  BELT 2 / L2 (8.89m) • ${b2.v}v • ${b2.timeFormatted} • ${b2.speedMPerMin.toFixed(2)} m/p`;
 
     const b3Label = b3Alert && hl.belts[2].changed
-      ? `BELT 3 (10.45m) • ${hl.belts[2].oldV}v → ${b3.v}v (${b3.timeFormatted} • ${b3.speedMPerMin.toFixed(2)} m/p)  ⟶`
-      : `BELT 3 (10.45m) • ${b3.v}v • ${b3.timeFormatted} • ${b3.speedMPerMin.toFixed(2)} m/p  ⟶`;
+      ? `BELT 3 / L3 (10.45m) • ${hl.belts[2].oldV}v → ${b3.v}v (${b3.timeFormatted})  ⟶`
+      : `BELT 3 / L3 (10.45m) • ${b3.v}v • ${b3.timeFormatted} • ${b3.speedMPerMin.toFixed(2)} m/p  ⟶`;
 
     const spIn = sprayInfo.inlet;
     const spLo = sprayInfo.lower;
     const spOut = sprayInfo.outlet;
+    const inletTempDisplay = chamberInletAlert && hl.chamberInlet.suggestedTempC
+      ? `Inlet: ${zoneTemps.inlet}→${hl.chamberInlet.suggestedTempC}°C [!]`
+      : `Inlet Area Temp: ${zoneTemps.inlet}°C`;
+    const outletTempDisplay = chamberOutletAlert && hl.chamberOutlet.suggestedTempC
+      ? `Outlet: ${zoneTemps.outlet}→${hl.chamberOutlet.suggestedTempC}°C [!]`
+      : `Outlet Area Temp: ${zoneTemps.outlet}°C`;
     const lowerTempDisplay = chamberLowerAlert && hl.chamberLower.suggestedTempC
-      ? `${zoneTemps.lower}°C → ${hl.chamberLower.suggestedTempC}°C`
+      ? `${zoneTemps.lower}→${hl.chamberLower.suggestedTempC}°C [!]`
       : `${zoneTemps.lower}°C`;
     const lowerSprayDisplay = sprayAlert && hl.sprayLower.suggestedSpray
       ? `Lower LN2: ${spLo.spray}s → ${hl.sprayLower.suggestedSpray}s/${spLo.cycle}s`
       : `Lower LN2: ${spLo.spray}s/${spLo.cycle}s (${Math.round((spLo.spray / spLo.cycle) * 100)}%)`;
 
+    const demoldFootText = demoldCheck
+      ? `ĐỊNH HÌNH CUỐI B1: ${demoldCheck.endBelt1TempC}°C (~${demoldCheck.endBelt1IcePct}% đông)`
+      : `TỈ LỆ TỐC ĐỘ B1/B2: ${beltEval.ratio12.toFixed(2)}×`;
+
     el.innerHTML = `
-      <svg class="tunnel-svg" viewBox="0 0 920 392" xmlns="http://www.w3.org/2000/svg">
+      <svg class="tunnel-svg" viewBox="0 0 920 396" xmlns="http://www.w3.org/2000/svg">
         <defs>
           <filter id="neonRedGlow" x="-30%" y="-30%" width="160%" height="160%">
             <feGaussianBlur stdDeviation="3.2" result="blur" />
@@ -231,20 +245,28 @@
         <text x="75" y="24" font-family="JetBrains Mono" font-size="10" font-weight="700" fill="${exhaustAlert ? '#ff7a96' : textMain}">
           Inlet Exhaust: ${fanInfo.exhaustInlet} RPM
         </text>
-        <text x="75" y="37" font-family="JetBrains Mono" font-size="9.5" fill="${exhaustAlert ? '#ff5c7c' : textSub}">
-          ${exhaustAlert && o2Percent != null ? `⚠ O2: ${o2Percent}% (THẤP — TĂNG HÚT)` : 'Quạt hút thải đầu vào'}
+        <text x="75" y="37" font-family="JetBrains Mono" font-size="9" fill="${exhaustAlert ? '#ff5c7c' : textSub}">
+          ${exhaustDanger && o2Percent != null ? `⛔ O2 ${o2Percent}% (<17% SƠ TÁN!)` : exhaustAlert && o2Percent != null ? `⚠ O2 ${o2Percent}% (Thấp — Hút khí)` : 'Quạt hút tạo áp âm nhẹ'}
         </text>
 
         <!-- Inlet Area Temp -->
-        <rect x="260" y="10" width="186" height="30" rx="6" fill="${pillBg}" stroke="${bodyStroke}" stroke-width="1.2" />
-        <text x="353" y="29" text-anchor="middle" font-family="JetBrains Mono" font-size="12" font-weight="700" fill="${bodyStroke}">
-          Inlet Area Temp: ${zoneTemps.inlet}°C
+        <rect x="252" y="10" width="200" height="30" rx="6"
+          fill="${chamberInletAlert ? 'rgba(255,92,124,0.22)' : pillBg}"
+          stroke="${chamberInletAlert ? '#ff5c7c' : bodyStroke}"
+          stroke-width="${chamberInletAlert ? 1.8 : 1.2}"
+          ${chamberInletAlert ? 'filter="url(#neonRedGlow)"' : ''} />
+        <text x="352" y="29" text-anchor="middle" font-family="JetBrains Mono" font-size="11.5" font-weight="700" fill="${chamberInletAlert ? '#ff7a96' : bodyStroke}">
+          ${inletTempDisplay}
         </text>
 
         <!-- Outlet Area Temp -->
-        <rect x="478" y="10" width="190" height="30" rx="6" fill="${pillBg}" stroke="#10b981" stroke-width="1.2" />
-        <text x="573" y="29" text-anchor="middle" font-family="JetBrains Mono" font-size="12" font-weight="700" fill="#10b981">
-          Outlet Area Temp: ${zoneTemps.outlet}°C
+        <rect x="470" y="10" width="204" height="30" rx="6"
+          fill="${chamberOutletAlert ? 'rgba(255,92,124,0.22)' : pillBg}"
+          stroke="${chamberOutletAlert ? '#ff5c7c' : '#10b981'}"
+          stroke-width="${chamberOutletAlert ? 1.8 : 1.2}"
+          ${chamberOutletAlert ? 'filter="url(#neonRedGlow)"' : ''} />
+        <text x="572" y="29" text-anchor="middle" font-family="JetBrains Mono" font-size="11.5" font-weight="700" fill="${chamberOutletAlert ? '#ff7a96' : '#10b981'}">
+          ${outletTempDisplay}
         </text>
 
         <!-- Outlet Exhaust Fan góc trên phải -->
@@ -257,23 +279,17 @@
         </text>
 
         <!-- ===== KHUNG THÂN HẦM ĐÔNG SPEEDCRYO (BỐ CỤC CHÍNH XÁC HÌNH 2) ===== -->
-        <!-- Ống hút trái & ống xả phải gắn vào 2 đầu hầm -->
         <rect x="42" y="58" width="22" height="46" rx="2" fill="${pillBg}" stroke="${exhaustAlert ? '#ff5c7c' : innerLine}" stroke-width="1.4" />
         <rect x="856" y="58" width="22" height="142" rx="2" fill="${pillBg}" stroke="${exhaustAlert ? '#ff5c7c' : innerLine}" stroke-width="1.4" />
 
-        <!-- Vỏ ngoài hầm hình chữ nhật -->
         <rect x="64" y="62" width="792" height="236" rx="4" fill="${bodyFill}" stroke="${bodyStroke}" stroke-width="1.6" />
-        <!-- Viền đứt cách nhiệt bên trong (giống nét hồng trên Hình 2) -->
         <rect x="74" y="70" width="772" height="220" rx="2" fill="none" stroke="#c084fc" stroke-width="1" stroke-dasharray="6 4" opacity="0.4" />
 
-        <!-- Hai vách xiên hình thang bên trong hầm (giống đường cyan xiên Hình 2) -->
         <polyline points="72,70 198,286 762,286 848,186" fill="none" stroke="${bodyStroke}" stroke-width="1.6" opacity="0.65" />
-        <!-- 2 vách chia 3 khoang dọc -->
         <line x1="295" y1="62" x2="295" y2="298" stroke="${innerLine}" stroke-width="1" />
         <line x1="575" y1="62" x2="575" y2="298" stroke="${innerLine}" stroke-width="1" />
 
-        <!-- ===== HÀNG TRÊN TRONG HẦM: 2 QUẠT TOP + 2 DÀN PHUN LN2 TRÊN (KHÔNG CHỒNG CHỮ) ===== -->
-        <!-- Inlet Upper LN2 (trái) -->
+        <!-- ===== HÀNG TRÊN TRONG HẦM: 2 QUẠT TOP + 2 DÀN PHUN LN2 TRÊN ===== -->
         <rect x="82" y="74" width="152" height="18" rx="4" fill="${pillBg}" stroke="rgba(56,189,248,0.45)" stroke-width="1" />
         <text x="158" y="86.5" text-anchor="middle" font-family="JetBrains Mono" font-size="9.5" font-weight="700" fill="#38bdf8">
           Inlet LN2: ${spIn.spray}s/${spIn.cycle}s (${Math.round((spIn.spray / spIn.cycle) * 100)}%)
@@ -281,7 +297,6 @@
         <path d="M 90 100 q 6 -3.5 12 0 t 12 0 t 12 0 t 12 0 t 12 0 t 12 0 t 12 0 t 12 0 t 12 0 t 12 0 t 12 0"
           fill="none" stroke="#38bdf8" stroke-width="2.4" stroke-linecap="round" opacity="0.85" />
 
-        <!-- Top Fan 1 (trái-trên) + Nhãn Top Fan ở giữa -->
         ${renderFanIcon(258, 86, 13, durTop, fanAlert, isLight)}
         <rect x="376" y="74" width="170" height="20" rx="4"
           fill="${fanAlert ? 'rgba(255,92,124,0.22)' : pillBg}"
@@ -290,10 +305,8 @@
           fill="${fanAlert ? '#ff7a96' : '#10b981'}">
           Top Fan: ${fanInfo.top.level} (${fanInfo.top.rpm} RPM)${fanAlert ? ' → H' : ''}
         </text>
-        <!-- Top Fan 2 (phải-trên) -->
         ${renderFanIcon(650, 86, 13, durTop, fanAlert, isLight)}
 
-        <!-- Outlet Upper LN2 (phải) -->
         <rect x="676" y="74" width="160" height="18" rx="4" fill="${pillBg}" stroke="rgba(56,189,248,0.45)" stroke-width="1" />
         <text x="756" y="86.5" text-anchor="middle" font-family="JetBrains Mono" font-size="9.5" font-weight="700" fill="#38bdf8">
           Outlet LN2: ${spOut.spray}s/${spOut.cycle}s (${Math.round((spOut.spray / spOut.cycle) * 100)}%)
@@ -302,8 +315,7 @@
           fill="none" stroke="#38bdf8" stroke-width="2.4" stroke-linecap="round" opacity="0.85" />
         <line x1="278" y1="96" x2="632" y2="96" stroke="#c084fc" stroke-width="1.6" stroke-dasharray="5 3" opacity="0.55" />
 
-        <!-- ===== 4 QUẠT TUẦN HOÀN LEFT / RIGHT (ĐÚNG BỐ CỤC SO LE HÌNH 2) ===== -->
-        <!-- 2 Quạt Left (giữa-trái & góc trái-dưới) -->
+        <!-- ===== 4 QUẠT TUẦN HOÀN LEFT / RIGHT ===== -->
         ${renderFanIcon(316, 154, 12, durLeft, fanAlert, isLight)}
         ${renderFanIcon(118, 226, 13, durLeft, fanAlert, isLight)}
         <rect x="76" y="246" width="114" height="20" rx="4"
@@ -314,7 +326,6 @@
           Left: ${fanInfo.left.level} (${fanInfo.left.rpm})${fanAlert ? '→H' : ''}
         </text>
 
-        <!-- 2 Quạt Right (giữa-phải & góc phải-dưới) -->
         ${renderFanIcon(602, 154, 12, durRight, fanAlert, isLight)}
         ${renderFanIcon(790, 222, 13, durRight, fanAlert, isLight)}
         <rect x="724" y="240" width="120" height="20" rx="4"
@@ -326,7 +337,7 @@
         </text>
 
         <!-- ===== KHU VỰC GIỮA HẦM: TUNNEL LOWER TEMP + DÀN PHUN LOWER LN2 ===== -->
-        <rect x="372" y="202" width="176" height="22" rx="5"
+        <rect x="364" y="202" width="192" height="22" rx="5"
           fill="${chamberLowerAlert ? 'rgba(255,92,124,0.24)' : pillBg}"
           stroke="${chamberLowerAlert ? '#ff5c7c' : '#638cff'}"
           stroke-width="${chamberLowerAlert ? 1.8 : 1.2}"
@@ -344,39 +355,41 @@
           ${lowerSprayDisplay}
         </text>
 
-        <!-- ===== 3 LINE ĐƯỜNG ĐI BĂNG TẢI CHỮ Z GIỮ NGUYÊN TỪ BẢNG HIỆN HỮU ===== -->
-        <text x="6" y="131" font-family="Inter" font-size="10.5" font-weight="800" fill="#f97316">NẠP HÀNG</text>
-        <text x="6" y="144" font-family="JetBrains Mono" font-size="9.5" fill="${textSub}">(Đầu vào)</text>
+        <!-- ===== 3 LINE ĐƯỜNG ĐI BĂNG TẢI CHỮ Z (RÓT -> ĐỊNH HÌNH -> THÁO KHUÔN -> L2/L3) ===== -->
+        <text x="4" y="130" font-family="Inter" font-size="10" font-weight="800" fill="#f97316">RÓT LIỆU</text>
+        <text x="4" y="143" font-family="JetBrains Mono" font-size="8.8" fill="${textSub}">(Schneider)</text>
 
         <text x="862" y="274" font-family="Inter" font-size="10.5" font-weight="800" fill="#10b981">XẢ HÀNG</text>
         <text x="862" y="287" font-family="JetBrains Mono" font-size="9" fill="${textSub}">(-10~-13°C)</text>
 
-        <!-- BELT 1 (Tầng trên: 11.912m, trái -> phải) -->
-        <line x1="62" y1="134" x2="808" y2="134" stroke="${b1Alert ? 'rgba(255,92,124,0.34)' : beltTrack}" stroke-width="12" stroke-linecap="round" />
-        <line x1="62" y1="134" x2="808" y2="134" stroke="${b1Color}" stroke-width="${b1Alert ? 4.6 : 4}" stroke-dasharray="10 8"
+        <!-- BELT 1 (Tầng khuôn — Indexing: 11.912m, trái -> phải) -->
+        <line x1="62" y1="134" x2="796" y2="134" stroke="${b1Alert ? 'rgba(255,92,124,0.34)' : beltTrack}" stroke-width="12" stroke-linecap="round" />
+        <line x1="62" y1="134" x2="796" y2="134" stroke="${b1Color}" stroke-width="${b1Alert ? 4.6 : 4}" stroke-dasharray="10 8"
           class="flow-right" style="--flow-dur:${dur1}s;" ${b1Alert ? 'filter="url(#neonRedGlow)"' : ''} />
-        <rect x="140" y="110" width="510" height="17" rx="3" fill="${b1Alert ? 'rgba(255,92,124,0.22)' : pillBg}" opacity="0.93" />
-        <text x="148" y="122" font-family="JetBrains Mono" font-size="10.5" font-weight="700" fill="${b1Alert ? '#ff7a96' : textMain}">
+        <rect x="134" y="110" width="530" height="17" rx="3" fill="${b1Alert ? 'rgba(255,92,124,0.22)' : pillBg}" opacity="0.93" />
+        <text x="142" y="122" font-family="JetBrains Mono" font-size="10.2" font-weight="700" fill="${b1Alert ? '#ff7a96' : textMain}">
           ${b1Label}
         </text>
 
-        <!-- Khúc chuyển tiếp rơi Belt 1 -> Belt 2 (bên phải) -->
-        <path d="M 808 134 C 834 134, 834 184, 808 184" fill="none"
-          stroke="${pile12 ? '#ff5c7c' : '#f97316'}" stroke-width="${pile12 ? 4.8 : 4}" stroke-dasharray="6 4"
-          ${pile12 ? 'filter="url(#neonRedGlow)"' : ''} />
-        ${
-          pile12
-            ? `<circle cx="826" cy="159" r="10" fill="#ff5c7c" filter="url(#neonRedGlow)" class="svg-neon-pulse" />
-               <text x="826" y="163" text-anchor="middle" font-family="JetBrains Mono" font-size="12" font-weight="800" fill="#fff">!</text>`
-            : ''
-        }
+        <!-- TRẠM THÁO KHUÔN (Demolding 1 & 2) chuyển Belt 1 -> Belt 2 (bên phải) -->
+        <path d="M 796 134 C 824 134, 824 184, 796 184" fill="none"
+          stroke="${demoldAlert ? '#ff5c7c' : '#f97316'}" stroke-width="${demoldAlert ? 4.8 : 4}" stroke-dasharray="6 4"
+          ${demoldAlert ? 'filter="url(#neonRedGlow)"' : ''} />
+        <rect x="782" y="150" width="68" height="18" rx="4"
+          fill="${demoldAlert ? 'rgba(255,92,124,0.26)' : pillBg}"
+          stroke="${demoldAlert ? '#ff5c7c' : '#f97316'}" stroke-width="${demoldAlert ? 1.6 : 1}"
+          ${demoldAlert ? 'filter="url(#neonRedGlow)"' : ''} />
+        <text x="816" y="162" text-anchor="middle" font-family="JetBrains Mono" font-size="8.5" font-weight="800"
+          fill="${demoldAlert ? '#ff7a96' : '#f97316'}">
+          ${demoldAlert ? '⚠ DEMOLD' : 'DEMOLD'}
+        </text>
 
-        <!-- BELT 2 (Tầng giữa: 8.886m, phải -> trái) -->
-        <line x1="215" y1="184" x2="808" y2="184" stroke="${b2Alert ? 'rgba(255,92,124,0.34)' : beltTrack}" stroke-width="12" stroke-linecap="round" />
-        <line x1="215" y1="184" x2="808" y2="184" stroke="${b2Color}" stroke-width="${b2Alert ? 4.6 : 4}" stroke-dasharray="10 8"
+        <!-- BELT 2 (Tầng giữa — Belt L2: 8.886m, phải -> trái) -->
+        <line x1="215" y1="184" x2="796" y2="184" stroke="${b2Alert ? 'rgba(255,92,124,0.34)' : beltTrack}" stroke-width="12" stroke-linecap="round" />
+        <line x1="215" y1="184" x2="796" y2="184" stroke="${b2Color}" stroke-width="${b2Alert ? 4.6 : 4}" stroke-dasharray="10 8"
           class="flow-left" style="--flow-dur:${dur2}s;" ${b2Alert ? 'filter="url(#neonRedGlow)"' : ''} />
-        <rect x="336" y="160" width="435" height="17" rx="3" fill="${b2Alert ? 'rgba(255,92,124,0.22)' : pillBg}" opacity="0.93" />
-        <text x="344" y="172" font-family="JetBrains Mono" font-size="10.5" font-weight="700" fill="${b2Alert ? '#ff7a96' : textMain}">
+        <rect x="336" y="160" width="430" height="17" rx="3" fill="${b2Alert ? 'rgba(255,92,124,0.22)' : pillBg}" opacity="0.93" />
+        <text x="344" y="172" font-family="JetBrains Mono" font-size="10.2" font-weight="700" fill="${b2Alert ? '#ff7a96' : textMain}">
           ${b2Label}
         </text>
 
@@ -391,17 +404,17 @@
             : ''
         }
 
-        <!-- BELT 3 (Tầng dưới: 10.450m, trái -> phải ra cửa xả) -->
+        <!-- BELT 3 (Tầng dưới — Belt L3: 10.450m, trái -> phải ra cửa xả) -->
         <line x1="215" y1="278" x2="848" y2="278" stroke="${b3Alert ? 'rgba(255,92,124,0.34)' : beltTrack}" stroke-width="12" stroke-linecap="round" />
         <line x1="215" y1="278" x2="848" y2="278" stroke="${b3Color}" stroke-width="${b3Alert ? 4.6 : 4}" stroke-dasharray="10 8"
           class="flow-right" style="--flow-dur:${dur3}s;" ${b3Alert ? 'filter="url(#neonRedGlow)"' : ''} />
         <polygon points="846,271 860,278 846,285" fill="${b3Color}" />
         <rect x="234" y="255" width="465" height="17" rx="3" fill="${b3Alert ? 'rgba(255,92,124,0.22)' : pillBg}" opacity="0.93" />
-        <text x="242" y="267" font-family="JetBrains Mono" font-size="10.5" font-weight="700" fill="${b3Alert ? '#ff7a96' : textMain}">
+        <text x="242" y="267" font-family="JetBrains Mono" font-size="10.2" font-weight="700" fill="${b3Alert ? '#ff7a96' : textMain}">
           ${b3Label}
         </text>
 
-        <!-- ===== KHUNG CHÂN ĐỠ & CỤM VAN ỐNG ĐÁY MÁY (GIỐNG HÌNH 2) ===== -->
+        <!-- ===== KHUNG CHÂN ĐỠ & CỤM VAN ỐNG ĐÁY MÁY ===== -->
         <line x1="72" y1="304" x2="848" y2="304" stroke="${innerLine}" stroke-width="3" />
         ${[84, 152, 342, 456, 568, 762]
           .map(
@@ -413,17 +426,16 @@
           )
           .join('')}
 
-        <!-- Cụm van cấp LN2 ở đáy giữa (như hình 2) -->
         <line x1="240" y1="322" x2="660" y2="322" stroke="${pressAlert ? '#ff5c7c' : '#64748b'}" stroke-width="2.5" />
         <circle cx="456" cy="320" r="10" fill="${pressAlert ? 'rgba(255,92,124,0.24)' : pillBg}" stroke="${pressAlert ? '#ff5c7c' : '#10b981'}" stroke-width="1.8" />
         <text x="456" y="323.5" text-anchor="middle" font-family="JetBrains Mono" font-size="8.5" font-weight="800" fill="${pressAlert ? '#ff7a96' : '#10b981'}">LN2</text>
 
         <!-- Chân thông số tổng hợp -->
-        <text x="460" y="358" text-anchor="middle" font-family="JetBrains Mono" font-size="11" font-weight="700" fill="${textMain}">
-          TỔNG HÀNH TRÌNH CHỮ Z: 31.25m  |  TỔNG THỜI GIAN NGÂM: ${beltEval.totalFormatted}  |  TỈ LỆ TỐC ĐỘ B1/B2: ${beltEval.ratio12.toFixed(2)}×
+        <text x="460" y="358" text-anchor="middle" font-family="JetBrains Mono" font-size="10.8" font-weight="700" fill="${textMain}">
+          CHỮ Z: 31.25m  |  TỔNG NGÂM: ${beltEval.totalFormatted}  |  ${demoldFootText}  |  AN TOÀN: ≥ -40°C
         </text>
-        <text x="460" y="376" text-anchor="middle" font-family="Inter" font-size="10.5" fill="${textSub}">
-          ${hl ? 'Các vị trí phát sáng ĐỎ NHẸ NEON là điểm đang vướng hoặc cần vận hành cân chỉnh lại trên màn hình Siemens.' : 'Sơ đồ đồng bộ theo màn hình HMI Siemens Smart Line V26.1 & bản vẽ 3 tầng chữ Z của nhà máy.'}
+        <text x="460" y="378" text-anchor="middle" font-family="Inter" font-size="10.2" fill="${textSub}">
+          ${hl ? 'Các vị trí phát sáng ĐỎ NHẸ NEON là điểm vượt giới hạn (-40°C / O2) hoặc cần vận hành cân chỉnh lại trên 2 màn hình HMI.' : '2 màn hình độc lập (không liên động): Siemens điều khiển Hầm LN2 (≥ -40°C) • Schneider điều khiển Rót, Tháo khuôn & 3 Băng tải.'}
         </text>
       </svg>
     `;
@@ -652,41 +664,45 @@
       .map((a) => `<div class="alert-item ${a.level}">${a.text}</div>`)
       .join('');
 
-    // Siemens Smart Line HMI panel
+    // Siemens Smart Line + Schneider Magelis 2-HMI panel
     const hmi = res.hmiSettings;
     const spIn = hmi.spray.inlet;
     const spLo = hmi.spray.lower;
     const spOut = hmi.spray.outlet;
+    const b1 = res.beltPlan.belts[0];
+    const b2 = res.beltPlan.belts[1];
+    const b3 = res.beltPlan.belts[2];
     $('recHmiGrid').innerHTML = `
       <div class="hmi-box">
-        <div class="hmi-box-title">1. Operation Settings (Nhiệt độ)</div>
-        <div class="hmi-row"><span>Inlet Area Temp</span><strong style="color:var(--cyan);">${hmi.temps.inlet} °C</strong></div>
-        <div class="hmi-row"><span>Tunnel Lower Temp</span><strong style="color:var(--accent);">${hmi.temps.lower} °C</strong></div>
-        <div class="hmi-row"><span>Outlet Area Temp</span><strong style="color:var(--green);">${hmi.temps.outlet} °C</strong></div>
-        <div class="hmi-row"><span>Restart Differential</span><strong>${DB.machine.hmiSnapshot.restartDiffC} °C</strong></div>
+        <div class="hmi-box-title">1. Siemens — Nhiệt độ (Cấm &lt; -40°C)</div>
+        <div class="hmi-row"><span>Set Inlet Upper</span><strong style="color:var(--cyan);">${hmi.temps.inlet} °C</strong></div>
+        <div class="hmi-row"><span>Set Tunnel Lower</span><strong style="color:var(--accent);">${hmi.temps.lower} °C</strong></div>
+        <div class="hmi-row"><span>Set Outlet Upper</span><strong style="color:var(--green);">${hmi.temps.outlet} °C</strong></div>
+        <div class="hmi-row"><span>Over Cooling Limit</span><strong>${hmi.overCoolingLimitC} °C</strong></div>
       </div>
       <div class="hmi-box">
-        <div class="hmi-box-title">2. Circulation &amp; Induced Fans</div>
-        <div class="hmi-row"><span>Top Fan</span><strong><span class="fan-badge ${hmi.fan.top.level}">${hmi.fan.top.level}</span>${hmi.fan.top.rpm} RPM</strong></div>
-        <div class="hmi-row"><span>Left Fan</span><strong><span class="fan-badge ${hmi.fan.left.level}">${hmi.fan.left.level}</span>${hmi.fan.left.rpm} RPM</strong></div>
-        <div class="hmi-row"><span>Right Fan</span><strong><span class="fan-badge ${hmi.fan.right.level}">${hmi.fan.right.level}</span>${hmi.fan.right.rpm} RPM</strong></div>
+        <div class="hmi-box-title">2. Siemens — Quạt &amp; Xả LN2</div>
+        <div class="hmi-row"><span>Quạt tuần hoàn (chỉ chọn cấp)</span><strong><span class="fan-badge ${hmi.fan.top.level}">${hmi.fan.top.level}</span><span class="fan-badge ${hmi.fan.left.level}">${hmi.fan.left.level}</span><span class="fan-badge ${hmi.fan.right.level}">${hmi.fan.right.level}</span></strong></div>
         <div class="hmi-row"><span>Exhaust (In / Out)</span><strong>${hmi.fan.exhaustInlet} / ${hmi.fan.exhaustOutlet} RPM</strong></div>
+        <div class="hmi-row"><span>Inlet / Lower LN2</span><strong>${spIn.spray}s • ${spLo.spray}s / ${spLo.cycle}s</strong></div>
+        <div class="hmi-row"><span>Outlet LN2 / Restart Diff</span><strong>${spOut.spray}s/${spOut.cycle}s • ${DB.machine.hmiSnapshot.restartDiffC}°C</strong></div>
       </div>
       <div class="hmi-box">
-        <div class="hmi-box-title">3. Adv. Settings (Xả khí LN2)</div>
-        <div class="hmi-row"><span>Inlet Upper</span><strong>${spIn.spray}s / ${spIn.cycle}s (${Math.round((spIn.spray / spIn.cycle) * 100)}%)</strong></div>
-        <div class="hmi-row"><span>Tunnel Lower</span><strong>${spLo.spray}s / ${spLo.cycle}s (${Math.round((spLo.spray / spLo.cycle) * 100)}%)</strong></div>
-        <div class="hmi-row"><span>Outlet Upper</span><strong>${spOut.spray}s / ${spOut.cycle}s (${Math.round((spOut.spray / spOut.cycle) * 100)}%)</strong></div>
-        <div class="hmi-row"><span>Over Cooling Limit</span><strong>${DB.machine.hmiSnapshot.overCoolingLimitC} °C</strong></div>
+        <div class="hmi-box-title">3. Schneider — Rót &amp; 3 Băng tải</div>
+        <div class="hmi-row"><span>Indexing Speed (Belt 1)</span><strong style="color:var(--cyan);">${b1.v} v (${b1.timeFormatted})</strong></div>
+        <div class="hmi-row"><span>Belt L2 / L3 Speed</span><strong style="color:var(--green);">${b2.v} v / ${b3.v} v</strong></div>
+        <div class="hmi-row"><span>Giữ ấm liệu (OH1–OH3)</span><strong>Ổn định PV = SV</strong></div>
+        <div class="hmi-row"><span>Tắt Auto Run → Chờ Homing</span><strong style="color:var(--amber);">Đủ 30 giây</strong></div>
       </div>
     `;
 
-    // Z-tunnel SVG (đặt trên top, đồng bộ Hình 2 HMI + thông số quạt + xả LN2 + line chữ Z)
+    // Z-tunnel SVG (đặt trên top, đồng bộ 2 sổ tay + thông số quạt + xả LN2 + định hình Demolding)
     renderZTunnelSvg('recTunnelSvg', {
       beltEval: res.beltPlan,
       zoneTemps: hmi.temps,
       fanInfo: hmi.fan,
       sprayInfo: hmi.spray,
+      demoldCheck: res.thermalSummary.demoldCheck,
       highlights: null,
     });
 
@@ -836,6 +852,7 @@
         lower: { cycle: 10, spray: calSprayLo },
         outlet: { cycle: 10, spray: 3 },
       },
+      demoldCheck: res.calibrated.demoldCheck,
       highlights: hl,
       o2Percent: calO2,
     });
@@ -860,7 +877,9 @@
     }
 
     $('calKpiActTime').textContent = res.actual.belts.totalFormatted;
-    $('calKpiActCore').textContent = `Tâm đo được: ${res.actual.tCoreAct}°C (Buồng TB ${res.actual.tChamberAvg}°C)`;
+    $('calKpiActCore').textContent = hl.anyZoneBelowMin
+      ? `Tâm đo: ${res.actual.tCoreAct}°C • Buồng ${res.actual.tChamberAvg}°C → Cân bằng ${res.actual.tChamberSafeAvg}°C`
+      : `Tâm đo được: ${res.actual.tCoreAct}°C (Buồng TB ${res.actual.tChamberAvg}°C)`;
     $('calKpiNewTime').textContent = res.calibrated.recommendedBelts.totalFormatted;
     $('calKpiTargetSub').textContent = `Mục tiêu lý tưởng ${res.calibrated.targetIdeal}°C (tính toán ${res.calibrated.newIdealFormatted})`;
 
@@ -1034,6 +1053,16 @@
     $('productThermalNotes').innerHTML = items
       .map((i) => `<div class="alert-item ${i.level}">${i.text}</div>`)
       .join('');
+
+    const protoEl = $('manualProtocolsList');
+    if (protoEl && DB.machine.manualProtocols) {
+      protoEl.innerHTML = DB.machine.manualProtocols
+        .map((p) => {
+          const cls = p.level === 'danger' ? 'neon-warn' : p.level;
+          return `<div class="alert-item ${cls}"><strong>${p.title}:</strong> ${p.detail}</div>`;
+        })
+        .join('');
+    }
   }
 
   function renderEshChart() {

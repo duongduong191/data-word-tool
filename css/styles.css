@@ -800,8 +800,9 @@ select:focus {
 
 .belt-card-top {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
+  gap: 8px;
   margin-bottom: 6px;
 }
 .belt-name {
@@ -813,6 +814,8 @@ select:focus {
   font-family: var(--mono);
   font-size: 11px;
   color: var(--text-2);
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 .belt-rpm {
   font-family: var(--mono);

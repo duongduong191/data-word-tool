@@ -1,37 +1,43 @@
 /**
  * ============================================================================
- * DATA BASE CHUẨN — HỆ THỐNG VẬN HÀNH MÁY CẤP ĐÔNG NITƠ SPEEDCRYO JSSD-11
+ * DATA BASE CHUẨN — HỆ THỐNG VẬN HÀNH SPEEDCRYO (WORD TOOL HELP US)
  * ============================================================================
- * Ghi chú cho Admin:
- * - Toàn bộ thông số máy, bảng đo băng tải và danh mục sản phẩm được đặt tập
- *   trung tại file này.
- * - Khi cần bổ sung sản phẩm mới (Sầu riêng, Tôm, Cá, Dứa, Thanh long...),
- *   bạn chỉ cần thêm 1 object vào mảng `PRODUCTS` bên dưới theo đúng mẫu.
+ * Đồng bộ theo 2 tài liệu chính hãng Guangzhou Speed Refrigeration (SpeedCryo):
+ *  1. LN2 Tunnel Freezing System — Operation Manual V3.0 (Siemens S7-200 SMART)
+ *  2. Depositing System — Operation Manual V4.0 (Schneider Magelis HMIET6501)
+ *
+ * Lưu ý an toàn tối thượng từ nhà sản xuất:
+ *  - KHÔNG vùng nhiệt độ nào (Inlet Upper / Tunnel Lower / Outlet Upper) được
+ *    cài thấp hơn -40°C (tránh nhiệt cục bộ < -60°C gây kẹt/hỏng lò xo khuôn).
+ *  - Hai màn hình (Schneider Rót/Băng tải & Siemens Hầm LN2) chạy ĐỘC LẬP,
+ *    KHÔNG liên động với nhau.
  * ============================================================================
  */
 
 window.SPEEDCRYO_DB = {
   machine: {
     id: 'speedcryo-jssd11-3tier',
-    name: 'SPEEDCRYO JSSD-11 (Băng tải 3 tầng chữ Z)',
-    supplierModel: 'JSSD-11 / JSSD-1112',
-    hmiVersion: 'Siemens Smart Line V26.1',
-    refrigerant: 'Nitơ lỏng (LN2, -196°C)',
-    operatingTempRange: { min: -120, max: 0 },
-    recommendedSafeChamberRange: { min: -75, max: -25 }, // Tránh âm quá sâu gây tốn LN2 & nứt sản phẩm
+    name: 'SPEEDCRYO — Dây chuyền Rót, Cấp đông Nitơ 3 tầng & Tháo khuôn',
+    supplierModel: 'Integrated Depositing – LN2 Freeze-Setting – Demolding Line',
+    hmiTunnelVersion: 'Siemens SIMATIC S7-200 SMART + SMART LINE HMI (V26.1)',
+    hmiDepositingVersion: 'Schneider Magelis HMIET6501 (REV1)',
+    refrigerant: 'Nitơ lỏng (LN2, -196°C, giãn nở ~700 lần khi hóa hơi)',
+    operatingTempRange: { min: -40, max: 0 }, // Giới hạn dưới cứng theo Sổ tay V3.0: -40°C
+    recommendedSafeChamberRange: { min: -40, max: -28 },
     capacityRangeKgH: { min: 200, max: 1000 },
 
     // Kích thước thực đo từ bản vẽ SketchUp 3D của nhà máy (mm -> m)
     belts: {
       belt1: {
         id: 'belt1',
-        name: 'Belt 1 (Tầng trên)',
-        direction: 'Trái → Phải (Nạp liệu)',
+        name: 'Belt 1 — Indexing (Tầng khuôn)',
+        shortName: 'Belt 1 (Indexing)',
+        hmiControl: 'Schneider HMI → Indexing Speed',
+        direction: 'Trái → Phải (Rót liệu → Định hình → Tháo khuôn)',
         zoneName: 'Inlet Upper Area',
         lengthM: 11.912, // 11912 mm trên bản vẽ SketchUp
         minV: 100,
         maxV: 2000,
-        // Bảng thực đo của xưởng: [số vòng v, thời gian chạy hết belt (giây)]
         calibration: [
           [100, 7 * 60 + 1],   // 7p01 = 421s
           [200, 3 * 60 + 33],  // 3p33 = 213s
@@ -50,8 +56,10 @@ window.SPEEDCRYO_DB = {
       },
       belt2: {
         id: 'belt2',
-        name: 'Belt 2 (Tầng giữa)',
-        direction: 'Phải → Trái (Hồi lưu chữ Z)',
+        name: 'Belt 2 — Belt L2 (Sau tháo khuôn)',
+        shortName: 'Belt 2 (L2)',
+        hmiControl: 'Schneider HMI → Belt L2 Speed',
+        direction: 'Phải → Trái (Nhận hàng từ Demolding 1 & 2)',
         zoneName: 'Tunnel Lower Area',
         lengthM: 8.886, // 8886 mm trên bản vẽ SketchUp
         minV: 100,
@@ -73,8 +81,10 @@ window.SPEEDCRYO_DB = {
       },
       belt3: {
         id: 'belt3',
-        name: 'Belt 3 (Tầng dưới)',
-        direction: 'Trái → Phải (Ra cửa xả)',
+        name: 'Belt 3 — Belt L3 (Cấp đông sâu)',
+        shortName: 'Belt 3 (L3)',
+        hmiControl: 'Schneider HMI → Belt L3 Speed',
+        direction: 'Trái → Phải (Cấp đông hoàn tất → Cửa xả)',
         zoneName: 'Outlet Upper Area',
         lengthM: 10.450, // 10450 mm trên bản vẽ SketchUp
         minV: 100,
@@ -97,6 +107,7 @@ window.SPEEDCRYO_DB = {
     },
 
     // Cấu hình quạt thực tế đọc từ màn hình Siemens Smart Line (CIRCULATION & INDUCED FANS)
+    // Sổ tay V3.0 Mục 4.5: Vận hành hằng ngày CHỈ chọn cấp L/M/H, không tự sửa RPM!
     fans: {
       top: { label: 'Top Fan', L: 300, M: 1100, H: 1500 },
       left: { label: 'Left Fan', L: 800, M: 1200, H: 1500 },
@@ -107,7 +118,6 @@ window.SPEEDCRYO_DB = {
         minRpm: 800,
         maxRpm: 1800,
       },
-      // Hệ số truyền nhiệt đối lưu tham chiếu h (W/m²·K) theo cấp tốc độ quạt
       convectionH: {
         L: 58,
         M: 84,
@@ -115,11 +125,11 @@ window.SPEEDCRYO_DB = {
       },
     },
 
-    // Cấu hình mặc định đọc từ ảnh màn hình HMI thực tế tại xưởng
+    // Mẫu ảnh màn hình HMI thực tế tại xưởng (dùng để kiểm tra & phát hiện điểm vượt chuẩn -40°C)
     hmiSnapshot: {
       inletTemp: -30,
-      lowerTemp: -59,
-      outletTemp: -48,
+      lowerTemp: -59, // Vượt ngưỡng -40°C của nhà sản xuất -> hệ thống sẽ cảnh báo đỏ neon & tự cân bằng lại!
+      outletTemp: -48, // Vượt ngưỡng -40°C của nhà sản xuất -> cảnh báo đỏ neon!
       fanLevel: 'H',
       exhaustInletRpm: 1500,
       exhaustOutletRpm: 1200,
@@ -129,122 +139,157 @@ window.SPEEDCRYO_DB = {
         outlet: { cycle: 10, spray: 3 },
       },
       restartDiffC: 3,
-      overCoolingLimitC: 30,
+      overCoolingLimitC: 15, // Phối hợp quy tắc -40°C để tránh nhiệt cục bộ tụt dưới -60°C
       o2Percent: 18.5,
       ln2PressureMpa: 1.27,
     },
 
-    // Ngưỡng giám sát an toàn
+    // Ngưỡng giám sát an toàn chính thức theo Sổ tay LN2 V3.0 & Sổ tay Rót V4.0
     safety: {
-      o2WarnLow: 19.5,
-      o2DangerLow: 18.0,
+      minSetpointC: -40.0,           // DANGER: Không vùng nào được cài thấp hơn -40°C
+      localSpringDangerC: -60.0,     // Nhiệt cục bộ < -60°C gây kẹt/hỏng lò xo khuôn
+      recommendedOverCoolingLimitC: 15,
+      o2NormalAir: 20.9,
+      o2WarnLow: 19.5,               // Cảnh báo sớm kiểm tra thông gió / quạt hút thải
+      o2DangerLow: 17.0,             // Ngưỡng an toàn tối thiểu cho con người theo Sổ tay V3.0 (17%)
       ln2PressLowMpa: 0.3,
       ln2PressNormalMaxMpa: 1.6,
-      beltPileupRatioWarn: 1.15, // Nếu vận tốc dài Belt 1 / Belt 2 > 1.15 -> cảnh báo dồn hàng
+      beltPileupRatioWarn: 1.15,     // Tỉ lệ vận tốc dài B1/B2 hoặc B2/B3 > 1.15 -> cảnh báo chất đống
+      demoldMinIcePct: 20,           // Cuối Belt 1 đạt ≥20% đông tổng (vỏ ngoài đóng cứng đủ lực) để tháo khuôn không dính/biến dạng
+      demoldMaxTempC: -1.6,          // Nhiệt độ tâm cuối Belt 1 cần ≤ -1.6°C trước Demolding 1 & 2
+      servoHomingWaitSec: 30,        // Quy tắc bắt buộc đợi đủ 30 giây sau khi tắt Auto Run
     },
+
+    // Quy tắc vận hành & bảo vệ thiết bị trích từ 2 Sổ tay chính hãng
+    manualProtocols: [
+      {
+        level: 'danger',
+        title: 'NGUY HIỂM — Cấm cài nhiệt độ hầm dưới -40°C (Bảo vệ lò xo khuôn)',
+        detail:
+          'Cả 3 vùng nhiệt độ (Inlet Upper, Tunnel Lower, Outlet Upper) tuyệt đối KHÔNG cài thấp hơn -40°C. Nếu cài sâu hơn, nhiệt cục bộ tụt dưới -60°C làm lò xo khuôn bật không đều/không kịp, rất dễ hỏng khuôn. Phối hợp cài Over Cooling Limit hợp lý (~12–15°C).',
+      },
+      {
+        level: 'danger',
+        title: 'NGUY HIỂM — Cấm liên động thủ công & Quy tắc 30 giây về điểm gốc (Schneider HMI)',
+        detail:
+          '1) Sau khi tắt Auto Run, BẮT BUỘC đợi đủ 30 giây cho servo về điểm gốc mới được bật lại hoặc hiệu chuẩn khuôn (tránh va khuôn). 2) Ở chế độ Manual Mode, tuyệt đối KHÔNG bấm Demolding 1/2 khi Indexing đang chạy — phải tắt Indexing → xác nhận băng tải dừng hẳn → mới tháo khuôn.',
+      },
+      {
+        level: 'warn',
+        title: 'AN TOÀN OXY & 2 HỆ THỐNG ĐỘC LẬP',
+        detail:
+          'Không khí chuẩn ~20.9%, ngưỡng an toàn tối thiểu cho con người là 17%. Quạt hút thải (Exhaust) tạo áp suất âm nhẹ ngăn N2 thoát ra xưởng (nhưng mở quá mạnh sẽ hút mất lạnh làm tốn LN2). Lưu ý 2 màn hình Schneider (Rót/Belt) và Siemens (Hầm LN2) KHÔNG liên động với nhau.',
+      },
+      {
+        level: 'info',
+        title: 'QUY TRÌNH KHỞI ĐỘNG / DỪNG MÁY & VỆ SINH ĐẦU RÓT ĐỒNG CUỐI CA',
+        detail:
+          'Khởi động: Bật Exhaust + Fan trước → cài nhiệt ≥ -40°C → bật Cooling làm lạnh ổn định mới rót liệu (kiểm tra OH1 Base / OH2-OH3 Hopper ổn định). Dừng máy: Tắt Auto Run (đợi 30s) → chờ hết hàng → tắt Cooling → giữ Quạt & Hút chạy đến khi hầm ấm gần nhiệt phòng mới tắt. Cuối mỗi ca BẮT BUỘC rửa sạch & thổi khô kiệt đầu/vòi rót bằng đồng (tránh axit nước ép xoài ăn mòn xanh lục; cấm Clo/axit mạnh/bàn chải kim loại).',
+      },
+    ],
   },
 
-  // 3 Chế độ chạy buồng đông (ưu tiên không âm quá sâu để tiết kiệm LN2 & giữ chất lượng tế bào)
+  // 3 Chế độ chạy buồng đông CÂN BẰNG CHUẨN AN TOÀN (100% ≥ -40°C theo Sổ tay V3.0!)
   operatingModes: {
     eco: {
       id: 'eco',
-      name: 'Tiết kiệm LN2 (Nhiệt độ êm)',
-      desc: 'Buồng đông âm nhẹ (-32 / -50 / -40°C), giảm tiêu hao nitơ lỏng, phù hợp hàng mỏng hoặc không gấp sản lượng.',
-      temps: { inlet: -32, lower: -50, outlet: -40 },
+      name: 'Tiết kiệm LN2 (Nhiệt êm)',
+      desc: 'Buồng đông nhẹ (-30 / -34 / -32°C), tiết kiệm nitơ lỏng tối đa, an toàn cao cho lò xo khuôn.',
+      temps: { inlet: -30, lower: -34, outlet: -32 },
       fan: { top: 'M', left: 'M', right: 'M', exhaustInlet: 1200, exhaustOutlet: 1000 },
       spray: {
         inlet: { cycle: 10, spray: 3 },
         lower: { cycle: 10, spray: 3 },
         outlet: { cycle: 10, spray: 2 },
       },
+      overCoolingLimitC: 15,
     },
     balanced: {
       id: 'balanced',
       name: 'Cân bằng chuẩn (Khuyên dùng)',
-      desc: 'Nhiệt độ vừa phải không quá sâu (-36 / -58 / -46°C), qua nhanh vùng kết tinh 0 → -5°C, giữ màu đẹp và tiết kiệm LN2.',
-      temps: { inlet: -36, lower: -58, outlet: -46 },
+      desc: 'Cân bằng tối ưu định hình Belt 1 & cấp đông sâu Belt 2–3 (-34 / -38 / -36°C), tuân thủ tuyệt đối giới hạn ≥ -40°C.',
+      temps: { inlet: -34, lower: -38, outlet: -36 },
       fan: { top: 'M', left: 'H', right: 'H', exhaustInlet: 1400, exhaustOutlet: 1200 },
       spray: {
         inlet: { cycle: 10, spray: 4 },
         lower: { cycle: 10, spray: 3 },
         outlet: { cycle: 10, spray: 3 },
       },
+      overCoolingLimitC: 15,
     },
     boost: {
       id: 'boost',
-      name: 'Tăng tốc năng suất',
-      desc: 'Tăng cường đối lưu & hạ sâu vừa phải (-42 / -68 / -52°C) cho hàng miếng dày hoặc cần đẩy nhanh băng tải.',
-      temps: { inlet: -42, lower: -68, outlet: -52 },
+      name: 'Tối đa an toàn (-40°C)',
+      desc: 'Chạy sát giới hạn an toàn tối đa của nhà sản xuất (-38 / -40 / -40°C) + Quạt High 1500 RPM cho khuôn dày hoặc cần đẩy năng suất.',
+      temps: { inlet: -38, lower: -40, outlet: -40 },
       fan: { top: 'H', left: 'H', right: 'H', exhaustInlet: 1500, exhaustOutlet: 1200 },
       spray: {
         inlet: { cycle: 10, spray: 5 },
         lower: { cycle: 10, spray: 4 },
         outlet: { cycle: 10, spray: 3 },
       },
+      overCoolingLimitC: 12,
     },
   },
 
   /**
    * DANH MỤC SẢN PHẨM CHUẨN (BASE DATA)
-   * Admin có thể thêm các sản phẩm mới vào mảng này trong tương lai.
    */
   products: [
     {
       id: 'mango-camranh',
       name: 'Xoài tươi',
-      category: 'Trái cây tươi IQF',
+      category: 'Nước ép / Thịt xoài đúc khuôn IQF',
       status: 'active',
       referenceSource:
-        'Nguyễn Việt Dũng (2014) — "Effective Specific Heat for Camranh Mango / Nhiệt dung riêng hiệu dụng của xoài Cam Ranh", Tạp chí KH&CN các trường ĐH Kỹ thuật, số 102.',
+        'Thông số nhiệt dung riêng hiệu dụng xoài (Nguyễn Việt Dũng, 2014) kết hợp quy trình Rót định hình – Cấp đông LN2 – Tháo khuôn SpeedCryo V3/V4.',
       targetCoreTemp: {
         min: -13.0,
         ideal: -11.5,
         max: -10.0,
       },
       defaultInletTemp: 20.0,
-      // Thông số nhiệt động lực học chuẩn của Xoài Cam Ranh
       thermal: {
-        moistureFraction: 0.834, // Độ ẩm 83.4%
-        boundWaterFraction: 0.08, // Phần nước liên kết khó đóng băng ~8%
-        initialFreezingPointC: -1.4, // Điểm đóng băng ban đầu (°C) do hàm lượng đường hòa tan
-        cpUnfrozen: 3.74, // Nhiệt dung riêng trên điểm đông (kJ/kg·K)
-        cpFrozen: 1.92, // Nhiệt dung riêng dưới điểm đông (kJ/kg·K)
-        latentHeatWater: 333.5, // Ẩn nhiệt đóng băng nước nguyên chất (kJ/kg)
-        densityKgM3: 1040, // Khối lượng riêng thịt xoài (kg/m³)
-        kFrozen: 1.35, // Hệ số dẫn nhiệt vùng đông (W/m·K)
+        moistureFraction: 0.834,
+        boundWaterFraction: 0.08,
+        initialFreezingPointC: -1.4,
+        cpUnfrozen: 3.74,
+        cpFrozen: 1.92,
+        latentHeatWater: 333.5,
+        densityKgM3: 1040,
+        kFrozen: 1.35,
       },
       notes: [
         'Vùng kết tinh băng tối đa của xoài nằm từ -1.4°C đến -5.0°C (gần 66% nước chuyển pha, nhiệt dung riêng hiệu dụng tăng vọt).',
-        'Không nên cài buồng đông âm quá sâu (< -80°C) cho xoài tươi vì dễ gây sốc nhiệt nứt bề mặt miếng xoài và lãng phí LN2.',
-        'Đạt tâm -10°C đến -13°C sau máy SpeedCryo giúp giữ nguyên cấu trúc tế bào, ít chảy nước khi rã đông và tối ưu chi phí vận hành.',
+        'Trên Belt 1 (tầng khuôn), sản phẩm phải kịp cấp đông định hình trước khi tới Trạm Tháo khuôn (Demolding 1 & 2) để tránh dính khuôn hoặc biến dạng.',
+        'Tuyệt đối không cài bất kỳ vùng buồng đông nào thấp hơn -40°C (tránh nhiệt cục bộ < -60°C làm kẹt lò xo khuôn). Cân bằng thời gian trên Belt 2 & Belt 3 để đạt tâm -10°C đến -13°C.',
       ],
-      // Các quy cách cắt thực tế của xoài (hệ số hình học P, R theo mô hình Plank / Cleland-Earle)
       cuts: [
         {
           id: 'mango-dice-15',
-          name: 'Xoài hạt lựu 15×15 mm',
+          name: 'Viên khuôn / Hạt lựu 15 mm',
           thicknessMm: 15,
           geometryP: 1 / 6,
           geometryR: 1 / 24,
-          shapeLabel: 'Khối lập phương (6 mặt trao đổi nhiệt)',
+          shapeLabel: 'Viên nhỏ / khuôn 15mm (định hình nhanh)',
           recommendedMode: 'eco',
         },
         {
           id: 'mango-slice-18',
-          name: 'Xoài cắt lát / miếng 18 mm (Chuẩn)',
+          name: 'Viên khuôn / Miếng chuẩn 18 mm',
           thicknessMm: 18,
           geometryP: 0.35,
           geometryR: 0.09,
-          shapeLabel: 'Miếng dẹt / lát (trao đổi nhiệt chính 2 mặt + cạnh)',
+          shapeLabel: 'Quy cách chuẩn 18mm (cân bằng định hình & cấp đông sâu)',
           recommendedMode: 'balanced',
         },
         {
           id: 'mango-cheek-26',
-          name: 'Má xoài dày 25–28 mm',
-          thicknessMm: 26,
-          geometryP: 0.38,
-          geometryR: 0.095,
-          shapeLabel: 'Má dày (cần thời gian ngâm lâu hơn để thấu tâm)',
+          name: 'Khuôn / Miếng dày 24 mm',
+          thicknessMm: 24,
+          geometryP: 0.36,
+          geometryR: 0.09,
+          shapeLabel: 'Khuôn dày 24mm (cần chế độ Tối đa an toàn -40°C & tốc độ chậm)',
           recommendedMode: 'boost',
         },
       ],

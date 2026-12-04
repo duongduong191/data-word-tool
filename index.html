@@ -154,8 +154,11 @@
           </div>
 
           <div class="field">
-            <label>Chế độ buồng đông <span class="hint">Không âm quá sâu</span></label>
+            <label>Chế độ buồng đông <span class="hint" style="color:var(--green);">An toàn ≥ -40°C</span></label>
             <div class="mode-list" id="recModeList"></div>
+            <div style="font-size:11px;color:var(--text-2);margin-top:6px;">
+              ⚠️ Theo Sổ tay SpeedCryo: <strong style="color:var(--neon-red-bright);">KHÔNG cài bất kỳ vùng nào &lt; -40°C</strong> để tránh kẹt/hỏng lò xo khuôn.
+            </div>
           </div>
 
           <div class="field">
@@ -180,8 +183,8 @@
           <!-- Z-TUNNEL LIVE SVG DIAGRAM (ĐẶT TRÊN TOP) -->
           <div class="card">
             <div class="card-head">
-              <div class="card-title">❄️ Mô phỏng hầm đông SpeedCryo &amp; Đường đi chữ Z (Quạt • Xả N2 • 3 Belt)</div>
-              <span class="card-tag">11.91m → 8.89m → 10.45m</span>
+              <div class="card-title">❄️ Mô phỏng Rót liệu – Hầm đông LN2 – Tháo khuôn &amp; Đường đi chữ Z</div>
+              <span class="card-tag">11.91m → Demold → 8.89m → 10.45m</span>
             </div>
             <div class="tunnel-svg-wrap" id="recTunnelSvg"></div>
           </div>
@@ -213,18 +216,18 @@
           <!-- 3 BELT SPEEDS -->
           <div class="card">
             <div class="card-head">
-              <div class="card-title">⚙️ Đề xuất tốc độ 3 Băng tải chữ Z (Cài đặt số vòng v)</div>
+              <div class="card-title">⚙️ Đề xuất tốc độ 3 Băng tải chữ Z (Màn hình Schneider → Indexing &amp; Demolding)</div>
               <span class="card-tag" id="recPileupTag">Cân bằng IQF</span>
             </div>
             <div class="belt-grid" id="recBeltCards"></div>
             <div class="alert-list" id="recAdvisories" style="margin-top:12px;"></div>
           </div>
 
-          <!-- SIEMENS SMART LINE HMI SETTINGS -->
+          <!-- SIEMENS & SCHNEIDER 2-HMI MIRROR -->
           <div class="card">
             <div class="card-head">
-              <div class="card-title">🖥️ Bảng cài đặt đề xuất cho màn hình Siemens Smart Line</div>
-              <span class="card-tag">Khớp 100% HMI</span>
+              <div class="card-title">🖥️ Cài đặt đồng bộ 2 Màn hình độc lập (Siemens LN2 • Schneider Rót)</div>
+              <span class="card-tag">2 Hệ thống không liên động</span>
             </div>
             <div class="hmi-grid" id="recHmiGrid"></div>
           </div>
@@ -294,38 +297,38 @@
             </div>
           </div>
 
-          <div class="divider-title">Tốc độ 3 băng tải đang chạy trên máy (v)</div>
+          <div class="divider-title">Tốc độ 3 băng tải đang chạy (Màn hình Schneider, đơn vị v)</div>
           <div class="grid-3">
             <div class="field">
-              <label for="calV1">Belt 1 (v)</label>
-              <input type="number" id="calV1" value="300" step="10" min="50" max="2000" />
+              <label for="calV1">Belt 1 / Indexing</label>
+              <input type="number" id="calV1" value="200" step="10" min="50" max="2000" />
             </div>
             <div class="field">
-              <label for="calV2">Belt 2 (v)</label>
-              <input type="number" id="calV2" value="500" step="10" min="50" max="1500" />
+              <label for="calV2">Belt 2 / L2 (v)</label>
+              <input type="number" id="calV2" value="440" step="10" min="50" max="1500" />
             </div>
             <div class="field">
-              <label for="calV3">Belt 3 (v)</label>
-              <input type="number" id="calV3" value="500" step="10" min="50" max="1500" />
+              <label for="calV3">Belt 3 / L3 (v)</label>
+              <input type="number" id="calV3" value="460" step="10" min="50" max="1500" />
             </div>
           </div>
           <div id="calLiveActTime" style="font-family:var(--mono);font-size:12px;color:var(--cyan);margin-top:-6px;margin-bottom:10px;">
             Tổng thời gian đang chạy: —
           </div>
 
-          <div class="divider-title">Nhiệt độ 3 vùng trên HMI Siemens (°C)</div>
+          <div class="divider-title">Nhiệt độ 3 vùng trên HMI Siemens (°C — Cấm &lt; -40°C)</div>
           <div class="grid-3">
             <div class="field">
               <label for="calTempInlet">Inlet (°C)</label>
-              <input type="number" id="calTempInlet" value="-30" step="1" min="-120" max="0" />
+              <input type="number" id="calTempInlet" value="-34" step="1" min="-120" max="0" />
             </div>
             <div class="field">
               <label for="calTempLower">Lower (°C)</label>
-              <input type="number" id="calTempLower" value="-59" step="1" min="-120" max="0" />
+              <input type="number" id="calTempLower" value="-38" step="1" min="-120" max="0" />
             </div>
             <div class="field">
               <label for="calTempOutlet">Outlet (°C)</label>
-              <input type="number" id="calTempOutlet" value="-48" step="1" min="-120" max="0" />
+              <input type="number" id="calTempOutlet" value="-36" step="1" min="-120" max="0" />
             </div>
           </div>
 
@@ -533,13 +536,22 @@
           <div class="card">
             <div class="card-head">
               <div class="card-title">🥭 Hồ sơ nhiệt dung riêng hiệu dụng — Xoài tươi</div>
-              <span class="card-tag">Nguyễn Việt Dũng (2014)</span>
+              <span class="card-tag">Mô hình ESH</span>
             </div>
             <div class="chart-box" style="height:240px;">
               <canvas id="eshChart"></canvas>
             </div>
             <div class="alert-list" id="productThermalNotes" style="margin-top:12px;"></div>
           </div>
+        </div>
+
+        <!-- QUY TẮC AN TOÀN & QUY TRÌNH VẬN HÀNH CHUẨN (2 SỔ TAY SPEEDCRYO) -->
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">🛡️ Quy tắc An toàn &amp; Quy trình Vận hành chuẩn (Sổ tay LN2 V3.0 &amp; Hệ thống Rót V4.0)</div>
+            <span class="card-tag">Bắt buộc tuân thủ</span>
+          </div>
+          <div class="alert-list" id="manualProtocolsList"></div>
         </div>
       </div>
     </section>
