@@ -842,17 +842,19 @@ select:focus {
   border-top: 1px dashed var(--border);
 }
 
-/* Siemens HMI Mirror Panel */
+/* Siemens + Schneider 2-HMI Mirror Panel */
 .hmi-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: 12px;
 }
 .hmi-box {
   background: var(--bg-2);
   border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 12px;
+  border-radius: 10px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
 }
 .hmi-box-title {
   font-family: var(--mono);
@@ -862,17 +864,39 @@ select:focus {
   letter-spacing: 0.05em;
   color: var(--cyan);
   margin-bottom: 10px;
+  padding-bottom: 7px;
+  border-bottom: 1px dashed var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.hmi-box-title.schneider {
+  color: var(--green);
+}
+.hmi-subhead {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-2);
+  margin: 2px 0 7px;
+}
+.hmi-subhead.spaced {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
 }
 .hmi-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 6px 0;
+  gap: 12px;
+  padding: 7px 0;
   border-bottom: 1px solid var(--border);
   font-size: 12.5px;
 }
 .hmi-row:last-child {
   border-bottom: none;
+  padding-bottom: 0;
 }
 .hmi-row span {
   color: var(--text-1);
@@ -881,19 +905,73 @@ select:focus {
   font-family: var(--mono);
   font-size: 13px;
   color: var(--text-0);
+  white-space: nowrap;
+  flex-shrink: 0;
+  text-align: right;
+}
+.hmi-note {
+  margin-top: auto;
+  padding-top: 9px;
+  font-size: 11px;
+  color: var(--text-2);
+  line-height: 1.45;
+}
+.fan-mini-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 2px;
+}
+.fan-mini-tile {
+  background: var(--bg-1);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 8px 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+.fan-mini-name {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-1);
+}
+.fan-mini-rpm {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: var(--text-2);
+  white-space: nowrap;
 }
 .fan-badge {
   display: inline-block;
-  padding: 2px 7px;
+  padding: 2px 9px;
   border-radius: 5px;
   font-family: var(--mono);
-  font-size: 11px;
-  font-weight: 700;
-  margin-right: 4px;
+  font-size: 11.5px;
+  font-weight: 800;
 }
 .fan-badge.L { background: var(--bg-3); color: var(--text-1); border: 1px solid var(--border); }
 .fan-badge.M { background: var(--amber-soft); color: var(--amber); border: 1px solid rgba(245, 158, 11, 0.35); }
 .fan-badge.H { background: var(--green-soft); color: var(--green); border: 1px solid rgba(16, 185, 129, 0.4); }
+.spray-pct-pill {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--cyan-soft);
+  border: 1px solid rgba(56, 189, 248, 0.32);
+  color: var(--cyan);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+}
+.hmi-time-sub {
+  font-weight: 600;
+  font-size: 11.5px;
+  color: var(--text-2);
+  margin-left: 4px;
+}
 
 /* ==================== ALERTS & STATUS BANNERS ==================== */
 .status-banner {

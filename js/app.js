@@ -182,6 +182,9 @@
     const pile23 = !!(hl && hl.pileup23);
     const demoldAlert = !!(hl && hl.demoldRisk) || pile12;
     const fanAlert = !!(hl && hl.fans.alert);
+    const fanTopAlert = !!(hl && (hl.fans.topAlert !== undefined ? hl.fans.topAlert : hl.fans.alert));
+    const fanLeftAlert = !!(hl && (hl.fans.leftAlert !== undefined ? hl.fans.leftAlert : hl.fans.alert));
+    const fanRightAlert = !!(hl && (hl.fans.rightAlert !== undefined ? hl.fans.rightAlert : hl.fans.alert));
     const sprayAlert = !!(hl && hl.sprayLower.alert);
     const chamberInletAlert = !!(hl && hl.chamberInlet && hl.chamberInlet.alert);
     const chamberLowerAlert = !!(hl && hl.chamberLower && hl.chamberLower.alert);
@@ -297,15 +300,15 @@
         <path d="M 90 100 q 6 -3.5 12 0 t 12 0 t 12 0 t 12 0 t 12 0 t 12 0 t 12 0 t 12 0 t 12 0 t 12 0 t 12 0"
           fill="none" stroke="#38bdf8" stroke-width="2.4" stroke-linecap="round" opacity="0.85" />
 
-        ${renderFanIcon(258, 86, 13, durTop, fanAlert, isLight)}
+        ${renderFanIcon(258, 86, 13, durTop, fanTopAlert, isLight)}
         <rect x="376" y="74" width="170" height="20" rx="4"
-          fill="${fanAlert ? 'rgba(255,92,124,0.22)' : pillBg}"
-          stroke="${fanAlert ? '#ff5c7c' : '#10b981'}" stroke-width="${fanAlert ? 1.5 : 1}" />
+          fill="${fanTopAlert ? 'rgba(255,92,124,0.22)' : pillBg}"
+          stroke="${fanTopAlert ? '#ff5c7c' : '#10b981'}" stroke-width="${fanTopAlert ? 1.5 : 1}" />
         <text x="461" y="87.5" text-anchor="middle" font-family="JetBrains Mono" font-size="9.5" font-weight="700"
-          fill="${fanAlert ? '#ff7a96' : '#10b981'}">
-          Top Fan: ${fanInfo.top.level} (${fanInfo.top.rpm} RPM)${fanAlert ? ' → H' : ''}
+          fill="${fanTopAlert ? '#ff7a96' : '#10b981'}">
+          Top Fan: ${fanInfo.top.level} (${fanInfo.top.rpm} RPM)${fanTopAlert ? ' → H' : ''}
         </text>
-        ${renderFanIcon(650, 86, 13, durTop, fanAlert, isLight)}
+        ${renderFanIcon(650, 86, 13, durTop, fanTopAlert, isLight)}
 
         <rect x="676" y="74" width="160" height="18" rx="4" fill="${pillBg}" stroke="rgba(56,189,248,0.45)" stroke-width="1" />
         <text x="756" y="86.5" text-anchor="middle" font-family="JetBrains Mono" font-size="9.5" font-weight="700" fill="#38bdf8">
@@ -316,24 +319,24 @@
         <line x1="278" y1="96" x2="632" y2="96" stroke="#c084fc" stroke-width="1.6" stroke-dasharray="5 3" opacity="0.55" />
 
         <!-- ===== 4 QUẠT TUẦN HOÀN LEFT / RIGHT ===== -->
-        ${renderFanIcon(316, 154, 12, durLeft, fanAlert, isLight)}
-        ${renderFanIcon(118, 226, 13, durLeft, fanAlert, isLight)}
+        ${renderFanIcon(316, 154, 12, durLeft, fanLeftAlert, isLight)}
+        ${renderFanIcon(118, 226, 13, durLeft, fanLeftAlert, isLight)}
         <rect x="76" y="246" width="114" height="20" rx="4"
-          fill="${fanAlert ? 'rgba(255,92,124,0.22)' : pillBg}"
-          stroke="${fanAlert ? '#ff5c7c' : '#10b981'}" stroke-width="${fanAlert ? 1.5 : 1}" />
+          fill="${fanLeftAlert ? 'rgba(255,92,124,0.22)' : pillBg}"
+          stroke="${fanLeftAlert ? '#ff5c7c' : '#10b981'}" stroke-width="${fanLeftAlert ? 1.5 : 1}" />
         <text x="133" y="259.5" text-anchor="middle" font-family="JetBrains Mono" font-size="9" font-weight="700"
-          fill="${fanAlert ? '#ff7a96' : '#10b981'}">
-          Left: ${fanInfo.left.level} (${fanInfo.left.rpm})${fanAlert ? '→H' : ''}
+          fill="${fanLeftAlert ? '#ff7a96' : '#10b981'}">
+          Left: ${fanInfo.left.level} (${fanInfo.left.rpm})${fanLeftAlert ? '→H' : ''}
         </text>
 
-        ${renderFanIcon(602, 154, 12, durRight, fanAlert, isLight)}
-        ${renderFanIcon(790, 222, 13, durRight, fanAlert, isLight)}
+        ${renderFanIcon(602, 154, 12, durRight, fanRightAlert, isLight)}
+        ${renderFanIcon(790, 222, 13, durRight, fanRightAlert, isLight)}
         <rect x="724" y="240" width="120" height="20" rx="4"
-          fill="${fanAlert ? 'rgba(255,92,124,0.22)' : pillBg}"
-          stroke="${fanAlert ? '#ff5c7c' : '#10b981'}" stroke-width="${fanAlert ? 1.5 : 1}" />
+          fill="${fanRightAlert ? 'rgba(255,92,124,0.22)' : pillBg}"
+          stroke="${fanRightAlert ? '#ff5c7c' : '#10b981'}" stroke-width="${fanRightAlert ? 1.5 : 1}" />
         <text x="784" y="253.5" text-anchor="middle" font-family="JetBrains Mono" font-size="9" font-weight="700"
-          fill="${fanAlert ? '#ff7a96' : '#10b981'}">
-          Right: ${fanInfo.right.level} (${fanInfo.right.rpm})${fanAlert ? '→H' : ''}
+          fill="${fanRightAlert ? '#ff7a96' : '#10b981'}">
+          Right: ${fanInfo.right.level} (${fanInfo.right.rpm})${fanRightAlert ? '→H' : ''}
         </text>
 
         <!-- ===== KHU VỰC GIỮA HẦM: TUNNEL LOWER TEMP + DÀN PHUN LOWER LN2 ===== -->
@@ -563,10 +566,19 @@
         document.querySelectorAll('#recModeList .mode-opt').forEach((n) => n.classList.remove('selected'));
         lbl.classList.add('selected');
         lbl.querySelector('input').checked = true;
+        // Đồng bộ Fan Speed mặc định theo chế độ mới chọn (vận hành vẫn chỉnh tay lại được ngay)
+        $('recFanTop').value = m.fan.top;
+        $('recFanLeft').value = m.fan.left;
+        $('recFanRight').value = m.fan.right;
         updateRecommend();
       });
       modeWrap.appendChild(lbl);
     });
+
+    // Khởi tạo Fan Speed 3 vị trí theo chế độ mặc định (balanced)
+    $('recFanTop').value = DB.operatingModes.balanced.fan.top;
+    $('recFanLeft').value = DB.operatingModes.balanced.fan.left;
+    $('recFanRight').value = DB.operatingModes.balanced.fan.right;
 
     function populateCuts(productId) {
       const prod = DB.products.find((p) => p.id === productId) || DB.products[0];
@@ -592,7 +604,7 @@
     prodSel.addEventListener('change', () => populateCuts(prodSel.value));
     $('recCut').addEventListener('change', syncCutDefaults);
 
-    ['recThickness', 'recInletTemp', 'recTargetTemp', 'recAntiPileup'].forEach((id) => {
+    ['recThickness', 'recInletTemp', 'recTargetTemp', 'recFanTop', 'recFanLeft', 'recFanRight', 'recAntiPileup'].forEach((id) => {
       $(id).addEventListener('input', updateRecommend);
       $(id).addEventListener('change', updateRecommend);
     });
@@ -616,6 +628,9 @@
       inletTempC: $('recInletTemp').value,
       targetCoreTempC: $('recTargetTemp').value,
       modeId,
+      fanTop: $('recFanTop').value,
+      fanLeft: $('recFanLeft').value,
+      fanRight: $('recFanRight').value,
       antiPileup: $('recAntiPileup').checked,
     });
     lastRecommendation = res;
@@ -664,35 +679,48 @@
       .map((a) => `<div class="alert-item ${a.level}">${a.text}</div>`)
       .join('');
 
-    // Siemens Smart Line + Schneider Magelis 2-HMI panel
+    // Siemens Smart Line + Schneider Magelis 2-HMI panel (Giữ chuẩn form gốc từng dòng cho 3 vị trí quạt & 3 vùng xả LN2)
     const hmi = res.hmiSettings;
     const spIn = hmi.spray.inlet;
     const spLo = hmi.spray.lower;
     const spOut = hmi.spray.outlet;
+    const spInPct = Math.round((spIn.spray / spIn.cycle) * 100);
+    const spLoPct = Math.round((spLo.spray / spLo.cycle) * 100);
+    const spOutPct = Math.round((spOut.spray / spOut.cycle) * 100);
     const b1 = res.beltPlan.belts[0];
     const b2 = res.beltPlan.belts[1];
     const b3 = res.beltPlan.belts[2];
     $('recHmiGrid').innerHTML = `
       <div class="hmi-box">
-        <div class="hmi-box-title">1. Siemens — Nhiệt độ (Cấm &lt; -40°C)</div>
-        <div class="hmi-row"><span>Set Inlet Upper</span><strong style="color:var(--cyan);">${hmi.temps.inlet} °C</strong></div>
-        <div class="hmi-row"><span>Set Tunnel Lower</span><strong style="color:var(--accent);">${hmi.temps.lower} °C</strong></div>
-        <div class="hmi-row"><span>Set Outlet Upper</span><strong style="color:var(--green);">${hmi.temps.outlet} °C</strong></div>
+        <div class="hmi-box-title"><span>1. Operation Settings (Nhiệt độ)</span><span>Cấm &lt; -40°C</span></div>
+        <div class="hmi-row"><span>Inlet Area Temp</span><strong style="color:var(--cyan);">${hmi.temps.inlet} °C</strong></div>
+        <div class="hmi-row"><span>Tunnel Lower Temp</span><strong style="color:var(--accent);">${hmi.temps.lower} °C</strong></div>
+        <div class="hmi-row"><span>Outlet Area Temp</span><strong style="color:var(--green);">${hmi.temps.outlet} °C</strong></div>
+        <div class="hmi-row"><span>Restart Differential</span><strong>${DB.machine.hmiSnapshot.restartDiffC} °C</strong></div>
+      </div>
+
+      <div class="hmi-box">
+        <div class="hmi-box-title"><span>2. Fan Speed — Quạt thổi N2 (3 vị trí)</span><span>Chọn cấp L/M/H</span></div>
+        <div class="hmi-row"><span>Top Fan (Quạt trên)</span><strong><span class="fan-badge ${hmi.fan.top.level}">${hmi.fan.top.level}</span> ${hmi.fan.top.rpm} RPM</strong></div>
+        <div class="hmi-row"><span>Left Fan (Quạt trái)</span><strong><span class="fan-badge ${hmi.fan.left.level}">${hmi.fan.left.level}</span> ${hmi.fan.left.rpm} RPM</strong></div>
+        <div class="hmi-row"><span>Right Fan (Quạt phải)</span><strong><span class="fan-badge ${hmi.fan.right.level}">${hmi.fan.right.level}</span> ${hmi.fan.right.rpm} RPM</strong></div>
+        <div class="hmi-row"><span>Exhaust (In / Out)</span><strong>${hmi.fan.exhaustInlet} / ${hmi.fan.exhaustOutlet} RPM</strong></div>
+      </div>
+
+      <div class="hmi-box">
+        <div class="hmi-box-title"><span>3. Adv. Settings (Xả khí LN2)</span><span>Chu kỳ ${spLo.cycle}s</span></div>
+        <div class="hmi-row"><span>Inlet Upper</span><strong>${spIn.spray}s / ${spIn.cycle}s <span class="spray-pct-pill">${spInPct}%</span></strong></div>
+        <div class="hmi-row"><span>Tunnel Lower</span><strong>${spLo.spray}s / ${spLo.cycle}s <span class="spray-pct-pill">${spLoPct}%</span></strong></div>
+        <div class="hmi-row"><span>Outlet Upper</span><strong>${spOut.spray}s / ${spOut.cycle}s <span class="spray-pct-pill">${spOutPct}%</span></strong></div>
         <div class="hmi-row"><span>Over Cooling Limit</span><strong>${hmi.overCoolingLimitC} °C</strong></div>
       </div>
+
       <div class="hmi-box">
-        <div class="hmi-box-title">2. Siemens — Quạt &amp; Xả LN2</div>
-        <div class="hmi-row"><span>Quạt tuần hoàn (chỉ chọn cấp)</span><strong><span class="fan-badge ${hmi.fan.top.level}">${hmi.fan.top.level}</span><span class="fan-badge ${hmi.fan.left.level}">${hmi.fan.left.level}</span><span class="fan-badge ${hmi.fan.right.level}">${hmi.fan.right.level}</span></strong></div>
-        <div class="hmi-row"><span>Exhaust (In / Out)</span><strong>${hmi.fan.exhaustInlet} / ${hmi.fan.exhaustOutlet} RPM</strong></div>
-        <div class="hmi-row"><span>Inlet / Lower LN2</span><strong>${spIn.spray}s • ${spLo.spray}s / ${spLo.cycle}s</strong></div>
-        <div class="hmi-row"><span>Outlet LN2 / Restart Diff</span><strong>${spOut.spray}s/${spOut.cycle}s • ${DB.machine.hmiSnapshot.restartDiffC}°C</strong></div>
-      </div>
-      <div class="hmi-box">
-        <div class="hmi-box-title">3. Schneider — Rót &amp; 3 Băng tải</div>
-        <div class="hmi-row"><span>Indexing Speed (Belt 1)</span><strong style="color:var(--cyan);">${b1.v} v (${b1.timeFormatted})</strong></div>
+        <div class="hmi-box-title schneider"><span>4. Schneider HMI (Rót &amp; 3 Băng tải)</span><span>Độc lập</span></div>
+        <div class="hmi-row"><span>Indexing Speed (Belt 1)</span><strong style="color:var(--cyan);">${b1.v} v<span class="hmi-time-sub">(${b1.timeFormatted})</span></strong></div>
         <div class="hmi-row"><span>Belt L2 / L3 Speed</span><strong style="color:var(--green);">${b2.v} v / ${b3.v} v</strong></div>
         <div class="hmi-row"><span>Giữ ấm liệu (OH1–OH3)</span><strong>Ổn định PV = SV</strong></div>
-        <div class="hmi-row"><span>Tắt Auto Run → Chờ Homing</span><strong style="color:var(--amber);">Đủ 30 giây</strong></div>
+        <div class="hmi-row"><span>Tắt Auto Run → Homing</span><strong style="color:var(--amber);">Chờ đủ 30 giây</strong></div>
       </div>
     `;
 
@@ -730,7 +758,9 @@
     $('calTempInlet').value = r.hmiSettings.temps.inlet;
     $('calTempLower').value = r.hmiSettings.temps.lower;
     $('calTempOutlet').value = r.hmiSettings.temps.outlet;
-    $('calFanLevel').value = r.hmiSettings.fan.left.level;
+    $('calFanTop').value = r.hmiSettings.fan.top.level;
+    $('calFanLeft').value = r.hmiSettings.fan.left.level;
+    $('calFanRight').value = r.hmiSettings.fan.right.level;
     $('calSprayLower').value = r.hmiSettings.spray.lower.spray;
     updateCalibrate();
   }
@@ -740,7 +770,9 @@
     $('calTempInlet').value = snap.inletTemp;
     $('calTempLower').value = snap.lowerTemp;
     $('calTempOutlet').value = snap.outletTemp;
-    $('calFanLevel').value = snap.fanLevel;
+    $('calFanTop').value = snap.fanLevel;
+    $('calFanLeft').value = snap.fanLevel;
+    $('calFanRight').value = snap.fanLevel;
     $('calSprayLower').value = snap.spray.lower.spray;
     $('calO2').value = snap.o2Percent;
     $('calLn2Press').value = snap.ln2PressureMpa;
@@ -760,7 +792,9 @@
       'calTempInlet',
       'calTempLower',
       'calTempOutlet',
-      'calFanLevel',
+      'calFanTop',
+      'calFanLeft',
+      'calFanRight',
       'calSprayLower',
       'calO2',
       'calLn2Press',
@@ -801,7 +835,9 @@
       chamberInletC: $('calTempInlet').value,
       chamberLowerC: $('calTempLower').value,
       chamberOutletC: $('calTempOutlet').value,
-      fanLevelAct: $('calFanLevel').value,
+      fanTopAct: $('calFanTop').value,
+      fanLeftAct: $('calFanLeft').value,
+      fanRightAct: $('calFanRight').value,
       sprayInletCycle: 10,
       sprayInletDur: 5,
       sprayLowerCycle: 10,
@@ -828,7 +864,9 @@
     `;
 
     const hl = res.highlights;
-    const fanLv = $('calFanLevel').value || 'H';
+    const fanTopLv = $('calFanTop').value || 'H';
+    const fanLeftLv = $('calFanLeft').value || 'H';
+    const fanRightLv = $('calFanRight').value || 'H';
     const calSprayLo = Number($('calSprayLower').value) || 3;
     const calO2 = $('calO2').value !== '' ? Number($('calO2').value) : null;
 
@@ -841,9 +879,9 @@
         outlet: Number($('calTempOutlet').value),
       },
       fanInfo: {
-        top: { level: fanLv, rpm: DB.machine.fans.top[fanLv] },
-        left: { level: fanLv, rpm: DB.machine.fans.left[fanLv] },
-        right: { level: fanLv, rpm: DB.machine.fans.right[fanLv] },
+        top: { level: fanTopLv, rpm: DB.machine.fans.top[fanTopLv] },
+        left: { level: fanLeftLv, rpm: DB.machine.fans.left[fanLeftLv] },
+        right: { level: fanRightLv, rpm: DB.machine.fans.right[fanRightLv] },
         exhaustInlet: DB.machine.fans.exhaust.inletDefaultRpm,
         exhaustOutlet: DB.machine.fans.exhaust.outletDefaultRpm,
       },

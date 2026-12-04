@@ -489,8 +489,18 @@ window.SpeedCryoEngine = (function () {
     const tChamberAvg =
       0.381 * zTemps.inlet + 0.284 * zTemps.lower + 0.335 * zTemps.outlet;
 
-    // Hệ số truyền nhiệt đối lưu h từ quạt & xả LN2 của chế độ
-    const hInfo = computeEffectiveH(mode.fan, mode.spray);
+    // Fan Speed 3 vị trí (cho phép người vận hành chủ động điều chỉnh L/M/H tại Top / Left / Right)
+    const validFan = (v, fb) => (v === 'L' || v === 'M' || v === 'H' ? v : fb);
+    const activeFan = {
+      top: validFan(input.fanTop, mode.fan.top),
+      left: validFan(input.fanLeft, mode.fan.left),
+      right: validFan(input.fanRight, mode.fan.right),
+      exhaustInlet: mode.fan.exhaustInlet,
+      exhaustOutlet: mode.fan.exhaustOutlet,
+    };
+
+    // Hệ số truyền nhiệt đối lưu h từ quạt 3 vị trí & xả LN2
+    const hInfo = computeEffectiveH(activeFan, mode.spray);
 
     // Biến thiên Enthalpy theo đường cong ESH Xoài Cam Ranh
     const deltaHKj = getDeltaH(inletTempC, targetCoreTempC, thermal);
@@ -604,19 +614,19 @@ window.SpeedCryoEngine = (function () {
           mode.overCoolingLimitC || db.machine.safety.recommendedOverCoolingLimitC,
         fan: {
           top: {
-            level: mode.fan.top,
-            rpm: db.machine.fans.top[mode.fan.top],
+            level: activeFan.top,
+            rpm: db.machine.fans.top[activeFan.top],
           },
           left: {
-            level: mode.fan.left,
-            rpm: db.machine.fans.left[mode.fan.left],
+            level: activeFan.left,
+            rpm: db.machine.fans.left[activeFan.left],
           },
           right: {
-            level: mode.fan.right,
-            rpm: db.machine.fans.right[mode.fan.right],
+            level: activeFan.right,
+            rpm: db.machine.fans.right[activeFan.right],
           },
-          exhaustInlet: mode.fan.exhaustInlet,
-          exhaustOutlet: mode.fan.exhaustOutlet,
+          exhaustInlet: activeFan.exhaustInlet,
+          exhaustOutlet: activeFan.exhaustOutlet,
         },
         spray: mode.spray,
       },
@@ -679,7 +689,16 @@ window.SpeedCryoEngine = (function () {
     const v2Act = Number(input.v2Act);
     const v3Act = Number(input.v3Act);
 
-    const fanAct = input.fanLevelAct || 'H';
+    const fanFallback = input.fanLevelAct || 'H';
+    const validFanLv = (v) => (v === 'L' || v === 'M' || v === 'H' ? v : fanFallback);
+    const fanTopAct = validFanLv(input.fanTopAct);
+    const fanLeftAct = validFanLv(input.fanLeftAct);
+    const fanRightAct = validFanLv(input.fanRightAct);
+    const lowFansList = [];
+    if (fanTopAct !== 'H') lowFansList.push(`Top (${fanTopAct}→H)`);
+    if (fanLeftAct !== 'H') lowFansList.push(`Left (${fanLeftAct}→H)`);
+    if (fanRightAct !== 'H') lowFansList.push(`Right (${fanRightAct}→H)`);
+    const anyFanBelowHigh = lowFansList.length > 0;
     const sprayInAct = {
       cycle: Math.max(1, Number(input.sprayInletCycle) || 10),
       spray: Math.max(0, Number(input.sprayInletDur) || 4),
@@ -830,7 +849,7 @@ window.SpeedCryoEngine = (function () {
     // 8. Đề xuất chỉnh phụ (Quạt / Xả LN2 / Nhiệt độ buồng — TUYỆT ĐỐI KHÔNG HẠ DƯỚI -40°C)
     const extraSuggestions = [];
     const hActInfo = computeEffectiveH(
-      { top: fanAct, left: fanAct, right: fanAct },
+      { top: fanTopAct, left: fanLeftAct, right: fanRightAct },
       { inlet: sprayInAct, lower: sprayLoAct, outlet: sprayOutAct }
     );
 
@@ -853,13 +872,13 @@ window.SpeedCryoEngine = (function () {
         : 'giữ mức trần an toàn -40°C (tuyệt đối không hạ sâu hơn để tránh hỏng lò xo khuôn)';
       extraSuggestions.push({
         level: 'danger',
-        text: `Thời gian cần thiết (${formatSeconds(newIdealSec)}) vượt ngưỡng chạy chậm nhất của 3 belt (${formatSeconds(recommendedBelts.maxMachineSec)} tại 100v). Khuyến nghị: ${chamberAdvice}${fanAct !== 'H' ? ' + bật Quạt tuần hoàn lên High (1500 RPM)' : ''} + tăng Spray Duration thêm 1s/chu kỳ + kiểm tra áp suất/mức bồn LN2 & độ dày lượng rót (Deposit Stroke).`,
+        text: `Thời gian cần thiết (${formatSeconds(newIdealSec)}) vượt ngưỡng chạy chậm nhất của 3 belt (${formatSeconds(recommendedBelts.maxMachineSec)} tại 100v). Khuyến nghị: ${chamberAdvice}${anyFanBelowHigh ? ` + tăng Fan Speed [${lowFansList.join(', ')}]` : ''} + tăng Spray Duration thêm 1s/chu kỳ + kiểm tra áp suất/mức bồn LN2 & độ dày lượng rót (Deposit Stroke).`,
       });
     } else if (status === 'too_warm') {
-      if (fanAct !== 'H') {
+      if (anyFanBelowHigh) {
         extraSuggestions.push({
           level: 'info',
-          text: `Ngoài điều chỉnh băng tải trên màn hình Schneider, bạn có thể chuyển Quạt tuần hoàn trên màn hình Siemens từ cấp ${fanAct} lên High (chỉ chọn cấp L/M/H, không tự sửa RPM) để tăng đối lưu ~15–20% mà không cần hạ sâu nhiệt độ buồng.`,
+          text: `Ngoài điều chỉnh băng tải trên màn hình Schneider, bạn có thể tăng Fan Speed trên màn hình Siemens [${lowFansList.join(', ')}] (chỉ chọn cấp L/M/H, không tự sửa RPM) để tăng đối lưu ~15–20% mà không cần hạ sâu nhiệt độ buồng.`,
         });
       }
       if (sprayLoAct.spray / sprayLoAct.cycle < 0.35) {
@@ -1051,10 +1070,10 @@ window.SpeedCryoEngine = (function () {
     }
 
     const fanNeedsBoost =
-      (status === 'too_warm' && fanAct !== 'H') ||
-      (recommendedBelts.limitStatus === 'exceeds_max_time' && fanAct !== 'H');
+      (status === 'too_warm' && anyFanBelowHigh) ||
+      (recommendedBelts.limitStatus === 'exceeds_max_time' && anyFanBelowHigh);
     if (fanNeedsBoost) {
-      summaryTags.push(`Quạt tuần hoàn (Siemens): ${fanAct} → High`);
+      summaryTags.push(`Fan Speed (Siemens): ${lowFansList.join(', ')}`);
     }
 
     const sprayNeedsBoost =
@@ -1111,7 +1130,13 @@ window.SpeedCryoEngine = (function () {
       anyZoneBelowMin,
       fans: {
         alert: fanNeedsBoost,
-        currentLevel: fanAct,
+        currentLevel: `${fanTopAct}/${fanLeftAct}/${fanRightAct}`,
+        top: fanTopAct,
+        left: fanLeftAct,
+        right: fanRightAct,
+        topAlert: fanNeedsBoost && fanTopAct !== 'H',
+        leftAlert: fanNeedsBoost && fanLeftAct !== 'H',
+        rightAlert: fanNeedsBoost && fanRightAct !== 'H',
         suggestedLevel: fanNeedsBoost ? 'H' : null,
       },
       sprayLower: {

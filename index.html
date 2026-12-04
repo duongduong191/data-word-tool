@@ -161,6 +161,37 @@
             </div>
           </div>
 
+          <div class="divider-title">Fan Speed — Quạt thổi N2 trong máy (Siemens • 3 vị trí)</div>
+          <div class="grid-3">
+            <div class="field">
+              <label for="recFanTop">Top Fan</label>
+              <select id="recFanTop">
+                <option value="L">L (300)</option>
+                <option value="M" selected>M (1100)</option>
+                <option value="H">H (1500)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="recFanLeft">Left Fan</label>
+              <select id="recFanLeft">
+                <option value="L">L (800)</option>
+                <option value="M">M (1200)</option>
+                <option value="H" selected>H (1500)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="recFanRight">Right Fan</label>
+              <select id="recFanRight">
+                <option value="L">L (800)</option>
+                <option value="M">M (1200)</option>
+                <option value="H" selected>H (1500)</option>
+              </select>
+            </div>
+          </div>
+          <div style="font-size:11px;color:var(--text-2);margin-top:-6px;margin-bottom:12px;">
+            Chỉnh trực tiếp cấp quạt <strong style="color:var(--cyan);">L / M / H</strong> từng vị trí — thời gian &amp; tốc độ 3 Belt tự động tính lại ngay.
+          </div>
+
           <div class="field">
             <label class="toggle-row">
               <span>
@@ -332,20 +363,36 @@
             </div>
           </div>
 
-          <div class="divider-title">Quạt &amp; Xả khí LN2 thực tế</div>
-          <div class="grid-2">
+          <div class="divider-title">Fan Speed (Quạt thổi N2 3 vị trí) &amp; Xả LN2 thực tế</div>
+          <div class="grid-3">
             <div class="field">
-              <label for="calFanLevel">Cấp quạt tuần hoàn</label>
-              <select id="calFanLevel">
-                <option value="H" selected>High (1500 RPM)</option>
-                <option value="M">Medium (1100–1200 RPM)</option>
-                <option value="L">Low (300–800 RPM)</option>
+              <label for="calFanTop">Top Fan</label>
+              <select id="calFanTop">
+                <option value="L">L (300)</option>
+                <option value="M">M (1100)</option>
+                <option value="H" selected>H (1500)</option>
               </select>
             </div>
             <div class="field">
-              <label for="calSprayLower">Xả LN2 giữa (s / 10s)</label>
-              <input type="number" id="calSprayLower" value="3" step="1" min="1" max="10" />
+              <label for="calFanLeft">Left Fan</label>
+              <select id="calFanLeft">
+                <option value="L">L (800)</option>
+                <option value="M">M (1200)</option>
+                <option value="H" selected>H (1500)</option>
+              </select>
             </div>
+            <div class="field">
+              <label for="calFanRight">Right Fan</label>
+              <select id="calFanRight">
+                <option value="L">L (800)</option>
+                <option value="M">M (1200)</option>
+                <option value="H" selected>H (1500)</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="calSprayLower">Xả LN2 vùng giữa — Tunnel Lower (giây / chu kỳ 10s)</label>
+            <input type="number" id="calSprayLower" value="3" step="1" min="1" max="10" />
           </div>
 
           <div class="divider-title">An toàn vận hành (Tùy chọn theo HMI)</div>
