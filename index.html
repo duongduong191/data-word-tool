@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SPEEDCRYO OPS | Hệ Thống Hỗ Trợ Vận Hành Máy Nitơ 3 Tầng JSSD-11</title>
+  <title>Word Tool Help Us | Nhánh SPEEDCRYO (JSSD-11 3 Tầng)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700;800&display=swap" rel="stylesheet" />
@@ -18,9 +18,13 @@
     <div class="hud-brand-group">
       <a href="#" class="brand-mark">
         <span class="brand-dot"></span>
-        <span>SPEEDCRYO <b>OPS</b></span>
+        <span>WORD TOOL <b>HELP US</b></span>
       </a>
-      <span class="machine-pill">MỤC 1.0 • JSSD-11 BĂNG TẢI 3 TẦNG CHỮ Z (31.25m)</span>
+      <button type="button" class="drawer-trigger-btn" id="btnOpenDrawer" title="Mở thanh công cụ chọn nhánh & tính năng" aria-expanded="false" aria-controls="moduleDrawer">
+        <span class="drawer-ico" aria-hidden="true">☰</span>
+        <span>DANH MỤC</span>
+      </button>
+      <span class="machine-pill" id="activeBranchPill">SPEEDCRYO • JSSD-11 (3 TẦNG CHỮ Z)</span>
     </div>
     <div class="hud-controls">
       <button type="button" class="hud-btn" id="btnToggleTheme" title="Chuyển giao diện Sáng / Tối">
@@ -29,6 +33,68 @@
       </button>
     </div>
   </header>
+
+  <!-- LEFT NAVIGATION DRAWER (THANH CÔNG CỤ 3 GẠCH) -->
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="module-drawer" id="moduleDrawer" aria-label="Danh mục nhánh công cụ Word Tool Help Us">
+    <div class="drawer-head">
+      <div>
+        <div class="drawer-title">◎ WORD TOOL HELP US</div>
+        <div class="drawer-sub">Chọn nhánh máy &amp; tính năng vận hành</div>
+      </div>
+      <button type="button" class="drawer-close-btn" id="btnCloseDrawer" title="Đóng menu">✕</button>
+    </div>
+
+    <div class="drawer-body">
+      <!-- NHÁNH 1.0: SPEEDCRYO -->
+      <div class="branch-card" id="branchSpeedCryo">
+        <button type="button" class="branch-head" id="btnToggleBranchSpeedCryo" aria-expanded="true">
+          <div class="branch-head-left">
+            <span class="branch-code">Nhánh 1.0 • Đang hoạt động</span>
+            <span class="branch-name">SPEEDCRYO</span>
+            <span class="branch-sub">Máy cấp đông Nitơ JSSD-11 • 3 tầng chữ Z</span>
+          </div>
+          <span class="branch-chev">▼</span>
+        </button>
+
+        <div class="branch-items">
+          <button type="button" class="drawer-nav-item active" data-drawer-tab="recommend">
+            <span class="drawer-nav-num">01</span>
+            <span>
+              <span class="drawer-nav-title">Đề xuất cài đặt ban đầu</span>
+              <span class="drawer-nav-desc">Chọn sản phẩm → Gợi ý Quạt, Xả N2, 3 Belt</span>
+            </span>
+          </button>
+
+          <button type="button" class="drawer-nav-item" data-drawer-tab="calibrate">
+            <span class="drawer-nav-num">02</span>
+            <span>
+              <span class="drawer-nav-title">Hiệu chỉnh từ thực tế</span>
+              <span class="drawer-nav-desc">Nhập nhiệt độ đo được → Tính thời gian hợp lý</span>
+            </span>
+          </button>
+
+          <button type="button" class="drawer-nav-item" data-drawer-tab="belts">
+            <span class="drawer-nav-num">03</span>
+            <span>
+              <span class="drawer-nav-title">Bảng tra &amp; Mô phỏng 3 Belt</span>
+              <span class="drawer-nav-desc">Tra cứu vòng quay &amp; hồ sơ Xoài Cam Ranh</span>
+            </span>
+          </button>
+        </div>
+      </div>
+
+      <!-- NHÁNH MỞ RỘNG TƯƠNG LAI -->
+      <div class="branch-upcoming">
+        <strong>+ NHÁNH 2.0 • MỞ RỘNG SẮP TỚI</strong>
+        Các công đoạn / thiết bị khác của <em>Word Tool Help Us</em> sẽ được gắn thêm vào danh mục này để vận hành chuyển đổi nhanh trên cùng một giao diện.
+      </div>
+    </div>
+
+    <div class="drawer-foot">
+      WORD TOOL HELP US • Nhánh hiện tại: SPEEDCRYO
+    </div>
+  </aside>
 
   <main class="app-shell">
     <!-- 3 MAIN TABS -->
@@ -479,7 +545,7 @@
     </section>
 
     <footer class="app-footer">
-      <div><strong>SPEEDCRYO OPS v1.0</strong> — Hệ thống hỗ trợ vận hành máy cấp đông Nitơ 3 tầng JSSD-11 (Static Web App — Không cần mở máy chủ).</div>
+      <div><strong>WORD TOOL HELP US</strong> — Nhánh 1.0: <strong>SPEEDCRYO</strong> (Máy cấp đông Nitơ 3 tầng JSSD-11 • Web App không cần mở máy chủ).</div>
       <div>Dữ liệu chuẩn: Bản đo 3 Belt thực tế • HMI Siemens Smart Line V26.1 • Nhiệt học Xoài Cam Ranh (Nguyễn Việt Dũng, 2014).</div>
     </footer>
   </main>

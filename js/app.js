@@ -52,6 +52,48 @@
     };
   }
 
+  // -------------------- LEFT NAVIGATION DRAWER (☰) --------------------
+  function initDrawer() {
+    const openBtn = $('btnOpenDrawer');
+    const closeBtn = $('btnCloseDrawer');
+    const backdrop = $('drawerBackdrop');
+    const drawer = $('moduleDrawer');
+    const branchCard = $('branchSpeedCryo');
+    const branchToggle = $('btnToggleBranchSpeedCryo');
+
+    function setDrawerOpen(isOpen) {
+      drawer.classList.toggle('open', isOpen);
+      backdrop.classList.toggle('open', isOpen);
+      openBtn.setAttribute('aria-expanded', String(isOpen));
+    }
+
+    openBtn.addEventListener('click', () => {
+      const next = !drawer.classList.contains('open');
+      setDrawerOpen(next);
+    });
+    closeBtn.addEventListener('click', () => setDrawerOpen(false));
+    backdrop.addEventListener('click', () => setDrawerOpen(false));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && drawer.classList.contains('open')) {
+        setDrawerOpen(false);
+      }
+    });
+
+    if (branchToggle && branchCard) {
+      branchToggle.addEventListener('click', () => {
+        const collapsed = branchCard.classList.toggle('collapsed');
+        branchToggle.setAttribute('aria-expanded', String(!collapsed));
+      });
+    }
+
+    document.querySelectorAll('.drawer-nav-item').forEach((item) => {
+      item.addEventListener('click', () => {
+        switchTab(item.dataset.drawerTab);
+        setDrawerOpen(false);
+      });
+    });
+  }
+
   // -------------------- TAB NAVIGATION --------------------
   function initTabs() {
     const buttons = document.querySelectorAll('.tab-btn');
@@ -67,6 +109,9 @@
       const isAct = b.dataset.tab === tabId;
       b.classList.toggle('active', isAct);
       b.setAttribute('aria-selected', String(isAct));
+    });
+    document.querySelectorAll('.drawer-nav-item').forEach((item) => {
+      item.classList.toggle('active', item.dataset.drawerTab === tabId);
     });
     document.querySelectorAll('.tab-panel').forEach((p) => {
       p.classList.toggle('active', p.id === `tab-${tabId}`);
@@ -1057,6 +1102,7 @@
   // -------------------- BOOTSTRAP --------------------
   document.addEventListener('DOMContentLoaded', () => {
     initTheme();
+    initDrawer();
     initTabs();
     initRecommendTab();
     initCalibrateTab();
@@ -1064,6 +1110,9 @@
     const hashTab = (window.location.hash || '').replace('#', '');
     if (hashTab === 'calibrate' || hashTab === 'belts' || hashTab === 'recommend') {
       switchTab(hashTab);
+    }
+    if (hashTab === 'menu') {
+      $('btnOpenDrawer').click();
     }
   });
 })();
