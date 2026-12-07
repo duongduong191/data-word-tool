@@ -57,41 +57,39 @@ window.Tridis180App = (function () {
     }
 
     const [vw, vh] = view.viewBox;
-    const cardW = 304;
-    const cardH = 74;
+    const cardW = 328;
+    const cardH = 82;
 
     const posSpecs = {
       1: {
         num: '1',
-        title: '1 • DAO 1 (VÀNG)',
-        line1: `${kit.dao1.grooves} rãnh × ${fmt(kit.dao1.grooveWidthMm)} mm`,
+        title: '1 • DAO 1 (VÀNG) & MIẾNG CHÊM',
+        line1: `${kit.dao1.grooves} rãnh × ${fmt(kit.dao1.grooveWidthMm)} mm (FAM ${kit.dao1.famPartNo})`,
         line2: auditObj
           ? auditObj.checks.dao1.msg
-          : kit.dao1.sharedWithSize
-          ? `Dùng chung bộ ${kit.dao1.sharedWithSize} mm`
-          : 'Dao phẳng cắt lát nguyên khối',
+          : `Miếng chêm góc: ${fmt(kit.dao1.shimThicknessMm)} mm (${kit.dao1.shimPartNo})`,
         color: '#facc15',
         alert: !!hl[1],
       },
       2: {
         num: '2',
         title: '2 • DAO KHOANH (HỒNG)',
-        line1: `${kit.dao2.knives} dao (${fmt(kit.dao2.knifeThicknessMm)}mm) + Lược ${kit.dao2.comb.pieceSizeMm}mm`,
+        line1: `${kit.dao2.knives} dao (${fmt(kit.dao2.knifeThicknessMm)}mm) • FAM ${kit.dao2.famAssemblyNo}`,
         line2: auditObj
           ? !auditObj.checks.comb.ok
             ? auditObj.checks.comb.msg
             : !auditObj.checks.wedge.ok
             ? auditObj.checks.wedge.msg
             : auditObj.checks.dao2.msg
-          : `Chêm góc: ${fmt(kit.dao2.wedgeMm)} mm • ${kit.dao2.comb.slots} khe`,
-        color: '#fb7185',
+          : `Lược ${kit.dao2.comb.pieceSizeMm}mm (${kit.dao2.comb.famPartNo}) • ${kit.dao2.comb.slots} khe`,
+        color: '#FB9586',
         alert: !!hl[2],
       },
       3: {
         num: '3',
         title: '3 • DAO TRÁI KHẾ (XANH LÁ)',
-        line1: `Khối ${kit.dao3.blades} cánh (1 thân)`,
-        line2: auditObj ? auditObj.checks.dao3.msg : 'Kèm mặt bích 2 tấm',
+        line1: `Khối ${kit.dao3.blades} cánh (FAM ${kit.dao3.famAssemblyNo})`,
+        line2: auditObj ? auditObj.checks.dao3.msg : `Mặt bích 2 tấm (${kit.dao3.famFlangePartNo})`,
         color: '#4ade80',
         alert: !!hl[3],
       },
@@ -157,9 +155,9 @@ window.Tridis180App = (function () {
           </defs>
           <image href="${view.src}" x="0" y="0" width="${vw}" height="${vh}" preserveAspectRatio="xMidYMid meet" />
 
-          <!-- Thanh tiêu đề nổi góc phải trên -->
-          <rect x="${vw - 332}" y="16" width="314" height="34" rx="8" fill="rgba(6, 13, 26, 0.88)" stroke="#38bdf8" stroke-width="1.4" />
-          <text x="${vw - 175}" y="38" text-anchor="middle" fill="#38bdf8" font-size="13" font-family="JetBrains Mono" font-weight="800">BỘ DAO SIZE: ${escapeHtml(kit.label)}</text>
+          <!-- Thanh tiêu đề nổi góc phải trên (bảng màu cá nhân hóa #0672E1 + #FEFEFE + #FB9586) -->
+          <rect x="${vw - 344}" y="14" width="326" height="36" rx="8" fill="#0672E1" stroke="#FB9586" stroke-width="2" />
+          <text x="${vw - 181}" y="37" text-anchor="middle" fill="#FEFEFE" font-size="13.5" font-family="JetBrains Mono" font-weight="800">HẠT LỰU ${escapeHtml(kit.label)}</text>
 
           ${calloutsSvg}
         </svg>
@@ -179,16 +177,19 @@ window.Tridis180App = (function () {
     const kit = plan.kit;
     const seq = plan.stackSequence;
     const fmt = ENG.fmt;
-    const isLight = document.body.classList.contains('light-theme');
+    const isLight =
+      document.body.classList.contains('light-theme') ||
+      (document.body.classList.contains('branch-theme-tridis') &&
+        !document.body.classList.contains('tridis-dark-mode'));
 
-    const bgPanel = isLight ? '#f8fafc' : '#071122';
-    const textMain = isLight ? '#0f172a' : '#f8fbff';
-    const textSub = isLight ? '#475569' : '#94a3b8';
-    const shaftFill = isLight ? '#cbd5e1' : '#1e293b';
-    const spacerFill = isLight ? '#94a3b8' : '#334155';
-    const endRingFill = '#0ea5e9';
+    const bgPanel = isLight ? '#FEFEFE' : '#071122';
+    const textMain = isLight ? '#0B1F3A' : '#FEFEFE';
+    const textSub = isLight ? '#4D6B8E' : '#94a3b8';
+    const shaftFill = isLight ? '#CBD5E1' : '#1e293b';
+    const spacerFill = isLight ? '#94A3B8' : '#334155';
+    const endRingFill = '#0672E1';
     const knifeFill = '#f43f5e';
-    const shimFill = '#f59e0b';
+    const shimFill = '#FB9586';
     const dao1Fill = '#eab308';
 
     const totalMm = plan.metrics.totalStackMm;
@@ -246,9 +247,13 @@ window.Tridis180App = (function () {
       <svg class="tunnel-svg" viewBox="0 0 880 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sơ đồ xếp chồng trục Dao 2 bộ ${kit.label}">
         <rect x="8" y="8" width="864" height="234" rx="9" fill="${bgPanel}" stroke="${isLight ? '#cbd5e1' : 'rgba(130,165,255,0.22)'}" />
 
-        <!-- Tiêu đề Dao 1 ở trên -->
-        <text x="440" y="30" text-anchor="middle" fill="${isLight ? '#b45309' : '#fde047'}" font-size="11" font-family="JetBrains Mono" font-weight="800">
-          VỊ TRÍ 1 (VÀNG): DAO 1 NGUYÊN KHỐI — ${kit.dao1.grooves} RÃNH × ${fmt(kit.dao1.grooveWidthMm)} MM ${kit.sizeMm === 20 ? '(DAO TRÒN ĐI CÁCH 1 RÃNH)' : ''}
+        <!-- Tiêu đề Dao 1 + Miếng chêm góc đi kèm ở trên -->
+        <text x="320" y="29" text-anchor="middle" fill="${isLight ? '#92400E' : '#fde047'}" font-size="11" font-family="JetBrains Mono" font-weight="800">
+          1. DAO 1 (VÀNG): ${kit.dao1.grooves} RÃNH × ${fmt(kit.dao1.grooveWidthMm)} MM (FAM ${kit.dao1.famPartNo})
+        </text>
+        <rect x="572" y="13" width="286" height="24" rx="6" fill="rgba(251, 149, 134, 0.24)" stroke="#FB9586" stroke-width="1.4" />
+        <text x="715" y="29" text-anchor="middle" fill="${isLight ? '#9A2417' : '#FB9586'}" font-size="10.5" font-family="JetBrains Mono" font-weight="800">
+          MIẾNG CHÊM DAO 1: ${fmt(kit.dao1.shimThicknessMm)} MM (FAM ${kit.dao1.shimPartNo})
         </text>
         ${dao1BarSvg}
 
@@ -301,7 +306,8 @@ window.Tridis180App = (function () {
     bar.querySelectorAll('.size-pill-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         selectedSizeMm = Number(btn.dataset.sizeMm);
-        if ($('trProduct')) $('trProduct').value = 'direct-size';
+        const match = ENG.getAllProducts().find((p) => p.sizeMm === selectedSizeMm);
+        if ($('trProduct') && match) $('trProduct').value = match.id;
         renderSizePills();
         updateSelectTab();
       });
@@ -311,18 +317,19 @@ window.Tridis180App = (function () {
   function populateProductDropdown() {
     const sel = $('trProduct');
     if (!sel) return;
-    const prevVal = sel.value || 'direct-size';
+    const prevVal = sel.value || `dice-${selectedSizeMm}`;
     const prods = ENG.getAllProducts();
-    sel.innerHTML =
-      `<option value="direct-size">🎯 Chọn trực tiếp theo nút Size (${selectedSizeMm} × ${selectedSizeMm} × ${selectedSizeMm} mm)</option>` +
-      prods
-        .map(
-          (p) =>
-            `<option value="${escapeHtml(p.id)}">[${escapeHtml(p.code)}] ${escapeHtml(p.name)} → Bộ ${p.sizeMm} mm</option>`
-        )
-        .join('');
+    sel.innerHTML = prods
+      .map(
+        (p) =>
+          `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)}</option>`
+      )
+      .join('');
     if ([...sel.options].some((o) => o.value === prevVal)) {
       sel.value = prevVal;
+    } else {
+      const match = prods.find((p) => p.sizeMm === selectedSizeMm);
+      if (match) sel.value = match.id;
     }
   }
 
@@ -357,19 +364,16 @@ window.Tridis180App = (function () {
       selectedSizeMm = plan.sizeMm;
       renderSizePills();
     }
-    // Cập nhật text option đầu tiên để phản ánh size hiện hành
-    if ($('trProduct').options[0]) {
-      $('trProduct').options[0].textContent = `🎯 Chọn trực tiếp theo nút Size (${selectedSizeMm} × ${selectedSizeMm} × ${selectedSizeMm} mm)`;
-    }
 
     const kit = plan.kit;
     const fmt = ENG.fmt;
+    const td = DB.toolDiagrams;
 
     $('trProductHint').textContent = plan.product
       ? `${plan.product.category} • ${plan.product.note}`
-      : `Đang tra trực tiếp Bộ Dao hạt lựu ${kit.label} (${kit.groupTag})`;
+      : `Hạt lựu ${kit.label} (${kit.groupTag})`;
 
-    $('trSpecTag').textContent = `Size: ${kit.label}`;
+    $('trSpecTag').textContent = `Hạt lựu ${kit.label}`;
     $('trGroupTag').textContent = kit.groupTag;
     $('trStackTag').textContent = `Tổng chồng Dao 2: ${fmt(plan.metrics.totalStackMm)} mm`;
 
@@ -384,7 +388,7 @@ window.Tridis180App = (function () {
       )
       .join('');
 
-    // 3. Three Blade Cards (1 Yellow, 2 Pink, 3 Green)
+    // 3. Three Blade Cards (1 Yellow + FAM Slicing & Shims, 2 Pink + FAM Circular, 3 Green + FAM Crosscut)
     const d1 = kit.dao1;
     const d2 = kit.dao2;
     const d3 = kit.dao3;
@@ -392,37 +396,53 @@ window.Tridis180App = (function () {
       <div class="blade-card stage-dao1">
         <div class="blade-stage-label">
           <span class="pos-color-pill pos-1">1 • MÀU VÀNG</span>
-          <span>DAO 1</span>
+          <span>FAM ${escapeHtml(d1.famPartNo)}</span>
+        </div>
+        <div class="fam-tool-thumb-box">
+          <div class="fam-tool-thumb-row">
+            <img class="fam-tool-thumb-img" src="${td.dao1Slicing.src}" alt="Dao 1 nguyên khối FAM" />
+            <img class="fam-tool-thumb-img" src="${td.dao1Shims.src}" alt="Miếng chêm góc Dao 1 FAM" />
+          </div>
+          <div class="fam-tool-thumb-cap">Trái: Dao 1 nguyên khối (Pos. 6) • Phải: Miếng chêm góc (Pos. 3) trên Giá đỡ 5–20mm (523.136)</div>
         </div>
         <div class="blade-code-main">${d1.grooves} rãnh × ${fmt(d1.grooveWidthMm)} mm</div>
-        <div class="blade-sub-name">${escapeHtml(d1.typeDesc)}</div>
-        <div class="blade-meta-row"><span>Số lượng lắp</span><strong>01 thanh nguyên khối</strong></div>
-        <div class="blade-meta-row"><span>Loại nguyên liệu</span><strong>Hàng đông lạnh</strong></div>
+        <div class="fam-shim-callout">
+          <span>🧩 Miếng chêm Dao 1 (Pos. 3):</span>
+          <span>${fmt(d1.shimThicknessMm)} mm • FAM ${escapeHtml(d1.shimPartNo)}</span>
+        </div>
+        <div class="blade-meta-row"><span>Tấm đệm cố định (Pos. 1)</span><strong>2,25 mm (406.480)</strong></div>
+        <div class="blade-meta-row"><span>Khe mở góc chuẩn FAM</span><strong>0,6 – 0,8 mm</strong></div>
         <div class="blade-meta-row"><span>Liên thông bộ</span><strong>${d1.sharedWithSize ? `Dùng chung bộ ${d1.sharedWithSize} mm` : 'Riêng theo size'}</strong></div>
       </div>
 
       <div class="blade-card stage-dao2">
         <div class="blade-stage-label">
           <span class="pos-color-pill pos-2">2 • MÀU HỒNG</span>
-          <span>DAO KHOANH</span>
+          <span>FAM ${escapeHtml(d2.famAssemblyNo)}</span>
+        </div>
+        <div class="fam-tool-thumb-box">
+          <img class="fam-tool-thumb-img" src="${td.dao2Circular.src}" alt="Trục Dao 2 Dao khoanh FAM" />
+          <div class="fam-tool-thumb-cap">Dao tròn (7: ${escapeHtml(d2.famKnifePartNo)}) • Đệm (8) • Vòng đầu/cuối (9: ${escapeHtml(d2.endRings.famPartNo)}) • Đĩa nối (4: 400.690)</div>
         </div>
         <div class="blade-code-main">${d2.knives} dao × ${fmt(d2.knifeThicknessMm)} mm</div>
-        <div class="blade-sub-name">${d2.spacers.map((s) => `${s.count}×${fmt(s.thicknessMm)}mm (${s.label.split('(')[0].trim()})`).join(' + ')}</div>
-        <div class="comb-lock-pill">🔒 Lược 1 mảnh ${d2.comb.pieceSizeMm} mm (${d2.comb.slots} khe × ${fmt(d2.comb.slotWidthMm)})</div>
-        <div class="blade-meta-row"><span>Tấm chêm góc lược</span><strong style="color:var(--amber);">${fmt(d2.wedgeMm)} mm</strong></div>
+        <div class="blade-sub-name">${d2.spacers.map((s) => `${s.count}×${fmt(s.thicknessMm)}mm (${s.famPartNo})`).join(' + ')}</div>
+        <div class="comb-lock-pill">🔒 Lược ${d2.comb.pieceSizeMm}mm (${escapeHtml(d2.comb.famPartNo)}) • ${d2.comb.slots} khe × ${fmt(d2.comb.slotWidthMm)}</div>
         <div class="blade-meta-row"><span>Vòng đầu &amp; cuối</span><strong>${escapeHtml(d2.endRings.spec)}</strong></div>
       </div>
 
       <div class="blade-card stage-dao3">
         <div class="blade-stage-label">
           <span class="pos-color-pill pos-3">3 • MÀU XANH LÁ</span>
-          <span>DAO TRÁI KHẾ</span>
+          <span>FAM ${escapeHtml(d3.famAssemblyNo)}</span>
+        </div>
+        <div class="fam-tool-thumb-box">
+          <img class="fam-tool-thumb-img" src="${td.dao3Crosscut.src}" alt="Khối Dao 3 Dao trái khế FAM" />
+          <div class="fam-tool-thumb-cap">Thân 1 khối (1) • Mặt bích 2 tấm (2: ${escapeHtml(d3.famFlangePartNo)}) • Lưỡi dao cong (4: ${escapeHtml(d3.famKnifePartNo)})</div>
         </div>
         <div class="blade-code-main">${d3.blades} cánh</div>
         <div class="blade-sub-name">${escapeHtml(d3.desc)}</div>
-        <div class="blade-meta-row"><span>Kết cấu khối</span><strong>Thân 1 khối liền</strong></div>
-        <div class="blade-meta-row"><span>Phụ kiện kẹp đầu</span><strong>Mặt bích 2 tấm</strong></div>
-        <div class="blade-meta-row"><span>Cỡ viên đầu ra</span><strong>${kit.label}</strong></div>
+        <div class="blade-meta-row"><span>Mã lưỡi cong (Pos. 4)</span><strong>FAM ${escapeHtml(d3.famKnifePartNo)} × ${d3.blades}</strong></div>
+        <div class="blade-meta-row"><span>Mặt bích 2 tấm (Pos. 2)</span><strong>FAM ${escapeHtml(d3.famFlangePartNo)} × 2</strong></div>
       </div>
     `;
 
@@ -698,11 +718,12 @@ window.Tridis180App = (function () {
           <tr>
             <td><strong>${escapeHtml(k.label)}</strong></td>
             <td style="text-align:left;white-space:normal;">
-              <strong style="color:#fde047;">${k.dao1.grooves} rãnh × ${fmt(k.dao1.grooveWidthMm)} mm</strong>
+              <strong class="dao1-cell-text">${k.dao1.grooves} rãnh × ${fmt(k.dao1.grooveWidthMm)} mm</strong>
+              <div style="font-size:10.5px;color:var(--text-2);font-family:var(--mono);">FAM ${k.dao1.famPartNo} • Chêm ${fmt(k.dao1.shimThicknessMm)}mm (${k.dao1.shimPartNo})</div>
               ${k.dao1.sharedWithSize ? `<div style="font-size:10.5px;color:var(--cyan);font-family:var(--font);">Dùng chung bộ ${k.dao1.sharedWithSize} mm</div>` : ''}
             </td>
             <td style="text-align:left;white-space:normal;">
-              <strong style="color:#fb7185;">${k.dao2.knives} dao × ${fmt(k.dao2.knifeThicknessMm)} mm</strong>
+              <strong class="dao2-cell-text">${k.dao2.knives} dao × ${fmt(k.dao2.knifeThicknessMm)} mm</strong>
               <div style="font-size:11px;color:var(--text-2);">${spacerDesc}</div>
             </td>
             <td style="text-align:left;white-space:normal;font-size:11.5px;">${escapeHtml(k.dao2.endRings.spec)}</td>
@@ -723,7 +744,8 @@ window.Tridis180App = (function () {
     tbody.querySelectorAll('.matrix-apply-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         selectedSizeMm = Number(btn.dataset.pickSize);
-        if ($('trProduct')) $('trProduct').value = 'direct-size';
+        const match = ENG.getAllProducts().find((p) => p.sizeMm === selectedSizeMm);
+        if ($('trProduct') && match) $('trProduct').value = match.id;
         renderSizePills();
         updateSelectTab();
         if (window.WordToolNav && typeof window.WordToolNav.switchTab === 'function') {

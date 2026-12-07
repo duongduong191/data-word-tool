@@ -256,15 +256,67 @@ body.light-theme .top-hud {
   box-shadow: 0 0 18px rgba(56, 189, 248, 0.14);
 }
 .branch-card.branch-tridis .branch-head {
-  background: linear-gradient(135deg, rgba(245, 158, 11, 0.16), rgba(56, 189, 248, 0.10));
+  background: linear-gradient(135deg, #0672E1 0%, #055EC0 100%);
+  color: #FEFEFE;
+}
+.branch-card.branch-tridis .branch-name {
+  color: #FEFEFE;
+}
+.branch-card.branch-tridis .branch-sub {
+  color: rgba(254, 254, 254, 0.85);
+}
+.branch-card.branch-tridis .branch-code {
+  color: #FB9586;
+}
+.branch-card.branch-tridis .branch-chev {
+  color: #FEFEFE;
 }
 .branch-card.branch-tridis.branch-active {
-  border-color: var(--amber);
-  box-shadow: 0 0 18px rgba(245, 158, 11, 0.16);
+  border-color: #0672E1;
+  box-shadow: 0 0 20px rgba(6, 114, 225, 0.32);
 }
-.branch-card.branch-tridis .branch-code,
-.branch-card.branch-tridis .branch-chev {
-  color: var(--amber);
+.branch-direct-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 15px 15px;
+  border: none;
+  cursor: pointer;
+  text-align: left;
+  transition: transform 0.14s ease, filter 0.14s ease;
+}
+.branch-direct-btn:hover {
+  filter: brightness(1.06);
+}
+.branch-direct-go {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 800;
+  padding: 4px 9px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.14);
+  color: inherit;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.branch-card.branch-tridis .branch-direct-go {
+  background: #FB9586;
+  color: #071931;
+}
+.branch-palette-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 6px;
+}
+.branch-palette-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(0, 0, 0, 0.25);
+  display: inline-block;
 }
 .branch-head {
   width: 100%;
@@ -1416,6 +1468,275 @@ body:not(.light-theme) .pos-color-pill.pos-3 { color: #4ade80; }
   font-weight: 600;
   color: var(--text-0);
 }
+.dao1-cell-text { color: #fde047; }
+.dao2-cell-text { color: #fb7185; }
+body.light-theme .dao1-cell-text,
+body.branch-theme-tridis:not(.tridis-dark-mode) .dao1-cell-text { color: #b45309; }
+body.light-theme .dao2-cell-text,
+body.branch-theme-tridis:not(.tridis-dark-mode) .dao2-cell-text { color: #be123c; }
+
+/* ==================== FAM TOOL ILLUSTRATIONS INSIDE BLADE CARDS ==================== */
+.fam-tool-thumb-box {
+  background: #FEFEFE;
+  border: 1px solid rgba(6, 114, 225, 0.2);
+  border-radius: 8px;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.fam-tool-thumb-row {
+  display: grid;
+  grid-template-columns: 1fr 1.25fr;
+  gap: 6px;
+  align-items: center;
+}
+.fam-tool-thumb-img {
+  width: 100%;
+  height: 132px;
+  object-fit: contain;
+  display: block;
+  background: #FEFEFE;
+  border-radius: 5px;
+}
+.fam-tool-thumb-cap {
+  font-size: 10.5px;
+  line-height: 1.35;
+  color: #334155;
+  text-align: center;
+  font-weight: 600;
+}
+.fam-shim-callout {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 6px 9px;
+  border-radius: 7px;
+  background: rgba(251, 149, 134, 0.18);
+  border: 1px solid #FB9586;
+  color: #9a2417;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 800;
+}
+body:not(.branch-theme-tridis):not(.light-theme) .fam-shim-callout {
+  color: #ffb4a8;
+  background: rgba(251, 149, 134, 0.15);
+}
+
+/* ==================== PERSONALIZED THEME: NHÁNH 2.0 FAM TRIDIS 180 ==================== */
+/* Bảng màu cá nhân hóa theo yêu cầu: #FEFEFE (White), #FB9586 (Coral), #0672E1 (Ocean Blue) */
+body.branch-theme-tridis {
+  --tr-white: #FEFEFE;
+  --tr-coral: #FB9586;
+  --tr-blue: #0672E1;
+  --tr-blue-deep: #0456B0;
+
+  --bg-0: #EFF6FF;
+  --bg-1: #FEFEFE;
+  --bg-2: #F5F9FF;
+  --bg-3: #E6F0FD;
+  --bg-hover: #EBF4FF;
+  --border: rgba(6, 114, 225, 0.18);
+  --border-strong: rgba(6, 114, 225, 0.34);
+  --text-0: #0B1F3A;
+  --text-1: #1E3A5F;
+  --text-2: #4D6B8E;
+  --accent: #0672E1;
+  --accent-soft: rgba(6, 114, 225, 0.12);
+  --cyan: #0672E1;
+  --cyan-soft: rgba(6, 114, 225, 0.11);
+  --amber: #D9533F;
+  --amber-soft: rgba(251, 149, 134, 0.22);
+  --green: #059669;
+  --green-soft: rgba(5, 150, 105, 0.11);
+  --shadow: 0 8px 26px rgba(6, 114, 225, 0.09);
+
+  background: linear-gradient(180deg, #E7F1FE 0%, #F4F8FF 32%, #EFF5FD 100%);
+  color: var(--text-0);
+}
+body.branch-theme-tridis .hud-scanlines {
+  display: none;
+}
+
+/* Top HUD Ocean Blue Bar (#0672E1 + #FEFEFE + #FB9586) */
+body.branch-theme-tridis .top-hud {
+  background: linear-gradient(90deg, #0672E1 0%, #0A66CC 65%, #0559B8 100%);
+  border-bottom: 3px solid #FB9586;
+  box-shadow: 0 6px 22px rgba(6, 114, 225, 0.28);
+}
+body.branch-theme-tridis .brand-mark,
+body.branch-theme-tridis .brand-mark b {
+  color: #FEFEFE;
+}
+body.branch-theme-tridis .brand-dot {
+  background: #FB9586;
+  box-shadow: 0 0 12px #FB9586;
+}
+body.branch-theme-tridis .drawer-trigger-btn {
+  background: #FEFEFE;
+  color: #0672E1;
+  border-color: #FEFEFE;
+  box-shadow: 0 2px 10px rgba(4, 34, 78, 0.18);
+}
+body.branch-theme-tridis .drawer-trigger-btn:hover {
+  background: #FB9586;
+  color: #0B1F3A;
+  border-color: #FB9586;
+}
+body.branch-theme-tridis .machine-pill {
+  background: rgba(254, 254, 254, 0.18);
+  border-color: rgba(254, 254, 254, 0.45);
+  color: #FEFEFE;
+}
+body.branch-theme-tridis .hud-btn {
+  background: rgba(254, 254, 254, 0.16);
+  border-color: rgba(254, 254, 254, 0.4);
+  color: #FEFEFE;
+}
+body.branch-theme-tridis .hud-btn:hover {
+  background: #FEFEFE;
+  color: #0672E1;
+}
+
+/* Tab bar personalized (#0672E1 active + #FB9586 accent) */
+body.branch-theme-tridis .tab-btn {
+  background: #FEFEFE;
+  border-color: rgba(6, 114, 225, 0.2);
+  color: #1E3A5F;
+  box-shadow: 0 3px 12px rgba(6, 114, 225, 0.06);
+}
+body.branch-theme-tridis .tab-btn:hover {
+  border-color: #0672E1;
+  background: #F5F9FF;
+}
+body.branch-theme-tridis .tab-btn.active {
+  background: linear-gradient(135deg, #0672E1 0%, #055EC0 100%);
+  border-color: #0672E1;
+  color: #FEFEFE;
+  box-shadow: 0 8px 22px rgba(6, 114, 225, 0.28);
+  position: relative;
+}
+body.branch-theme-tridis .tab-btn.active small {
+  color: rgba(254, 254, 254, 0.86) !important;
+}
+body.branch-theme-tridis .tab-btn.active .tab-num {
+  background: #FB9586;
+  color: #0B1F3A;
+  border-color: #FB9586;
+}
+body.branch-theme-tridis .card-tag {
+  background: rgba(251, 149, 134, 0.22);
+  border-color: rgba(251, 149, 134, 0.65);
+  color: #B43726;
+}
+body.branch-theme-tridis .size-pill-btn {
+  background: #FEFEFE;
+  border-color: rgba(6, 114, 225, 0.25);
+  color: #1E3A5F;
+}
+body.branch-theme-tridis .size-pill-btn.active {
+  background: #0672E1;
+  border-color: #0672E1;
+  color: #FEFEFE;
+  box-shadow: 0 4px 12px rgba(6, 114, 225, 0.3);
+}
+body.branch-theme-tridis .btn-primary {
+  background: linear-gradient(135deg, #0672E1, #055EC0);
+  color: #FEFEFE;
+  border: 1px solid #0672E1;
+  box-shadow: 0 5px 16px rgba(6, 114, 225, 0.28);
+}
+body.branch-theme-tridis .btn-primary:hover {
+  background: linear-gradient(135deg, #FB9586, #F47A68);
+  border-color: #FB9586;
+  color: #0B1F3A;
+}
+body.branch-theme-tridis .view3d-tab-btn.active {
+  background: #FB9586;
+  border-color: #FB9586;
+  color: #0B1F3A;
+}
+body.branch-theme-tridis .sop-switch-btn.active {
+  background: #0672E1;
+  border-color: #0672E1;
+  color: #FEFEFE;
+}
+body.branch-theme-tridis .sop-switch-btn.active.disassembly-active {
+  background: #FB9586;
+  border-color: #FB9586;
+  color: #0B1F3A;
+}
+body.branch-theme-tridis .sop-progress-fill {
+  background: linear-gradient(90deg, #0672E1, #FB9586);
+}
+body.branch-theme-tridis .comb-lock-pill {
+  background: rgba(6, 114, 225, 0.1);
+  border-color: rgba(6, 114, 225, 0.35);
+  color: #0672E1;
+}
+body.branch-theme-tridis .matrix-apply-btn {
+  background: #0672E1;
+  border-color: #0672E1;
+  color: #FEFEFE;
+}
+body.branch-theme-tridis .matrix-apply-btn:hover {
+  background: #FB9586;
+  border-color: #FB9586;
+  color: #0B1F3A;
+}
+body.branch-theme-tridis table.data-table th {
+  background: #EAF3FF;
+  color: #0672E1;
+}
+body.branch-theme-tridis .blade-card.stage-dao1 .blade-code-main { color: #B45309; }
+body.branch-theme-tridis .blade-card.stage-dao2 .blade-code-main { color: #D81B60; }
+body.branch-theme-tridis .blade-card.stage-dao3 .blade-code-main { color: #059669; }
+body.branch-theme-tridis .pos-color-pill.pos-1 { color: #92400E; background: rgba(250, 204, 21, 0.24); }
+body.branch-theme-tridis .pos-color-pill.pos-2 { color: #BE123C; background: rgba(244, 63, 94, 0.16); }
+body.branch-theme-tridis .pos-color-pill.pos-3 { color: #047857; background: rgba(34, 197, 94, 0.16); }
+
+/* Tridis Dark Workshop Toggle Override (giữ đúng bảng màu #0672E1 + #FB9586 + #FEFEFE trên nền biển đêm) */
+body.branch-theme-tridis.tridis-dark-mode {
+  --bg-0: #06152B;
+  --bg-1: #0B2142;
+  --bg-2: #102B54;
+  --bg-3: #163769;
+  --bg-hover: #193E75;
+  --border: rgba(254, 254, 254, 0.14);
+  --border-strong: rgba(6, 114, 225, 0.55);
+  --text-0: #FEFEFE;
+  --text-1: #D8E9FF;
+  --text-2: #90B4E0;
+  --cyan: #5AB0FF;
+  --amber: #FB9586;
+  background: linear-gradient(180deg, #051124 0%, #081A36 100%);
+}
+body.branch-theme-tridis.tridis-dark-mode .tab-btn {
+  background: #0B2142;
+  color: #D8E9FF;
+}
+body.branch-theme-tridis.tridis-dark-mode .size-pill-btn {
+  background: #0B2142;
+  color: #D8E9FF;
+}
+body.branch-theme-tridis.tridis-dark-mode table.data-table th {
+  background: #102B54;
+  color: #FB9586;
+}
+body.branch-theme-tridis.tridis-dark-mode .card-tag {
+  background: rgba(251, 149, 134, 0.18);
+  color: #FB9586;
+}
+body.branch-theme-tridis.tridis-dark-mode .blade-card.stage-dao1 .blade-code-main { color: #FDE047; }
+body.branch-theme-tridis.tridis-dark-mode .blade-card.stage-dao2 .blade-code-main { color: #FB9586; }
+body.branch-theme-tridis.tridis-dark-mode .blade-card.stage-dao3 .blade-code-main { color: #4ADE80; }
+body.branch-theme-tridis.tridis-dark-mode .pos-color-pill.pos-1 { color: #FDE047; }
+body.branch-theme-tridis.tridis-dark-mode .pos-color-pill.pos-2 { color: #FB9586; }
+body.branch-theme-tridis.tridis-dark-mode .pos-color-pill.pos-3 { color: #4ADE80; }
+body.branch-theme-tridis.tridis-dark-mode .comb-lock-pill { color: #5AB0FF; }
+body.branch-theme-tridis.tridis-dark-mode .fam-shim-callout { color: #FB9586; }
 .blade-card.blade-off {
   opacity: 0.78;
   border-style: dashed;

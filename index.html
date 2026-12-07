@@ -46,86 +46,44 @@
     </div>
 
     <div class="drawer-body">
-      <!-- NHÁNH 1.0: SPEEDCRYO -->
+      <!-- NHÁNH 1.0: SPEEDCRYO (BẤM 1 CHẠM HIỂN THỊ LUÔN) -->
       <div class="branch-card branch-active" id="branchSpeedCryo">
-        <button type="button" class="branch-head" id="btnToggleBranchSpeedCryo" aria-expanded="true">
+        <button type="button" class="branch-head branch-direct-btn" id="btnSelectBranchSpeedCryo" data-drawer-branch="speedcryo" data-drawer-tab="recommend">
           <div class="branch-head-left">
             <span class="branch-code">Nhánh 1.0 • Cấp đông Nitơ</span>
             <span class="branch-name">SPEEDCRYO</span>
-            <span class="branch-sub">Máy cấp đông Nitơ JSSD-11 • 3 tầng chữ Z</span>
+            <span class="branch-sub">Hầm đông Nitơ 3 tầng chữ Z • 2 màn hình Siemens &amp; Schneider</span>
+            <span class="branch-palette-dots" aria-hidden="true">
+              <span class="branch-palette-dot" style="background:#0b1324;"></span>
+              <span class="branch-palette-dot" style="background:#38bdf8;"></span>
+              <span class="branch-palette-dot" style="background:#10b981;"></span>
+            </span>
           </div>
-          <span class="branch-chev">▼</span>
+          <span class="branch-direct-go">Mở →</span>
         </button>
-
-        <div class="branch-items">
-          <button type="button" class="drawer-nav-item active" data-drawer-branch="speedcryo" data-drawer-tab="recommend">
-            <span class="drawer-nav-num">01</span>
-            <span>
-              <span class="drawer-nav-title">Đề xuất cài đặt ban đầu</span>
-              <span class="drawer-nav-desc">Chọn sản phẩm → Gợi ý Quạt, Xả N2, 3 Belt</span>
-            </span>
-          </button>
-
-          <button type="button" class="drawer-nav-item" data-drawer-branch="speedcryo" data-drawer-tab="calibrate">
-            <span class="drawer-nav-num">02</span>
-            <span>
-              <span class="drawer-nav-title">Hiệu chỉnh từ thực tế</span>
-              <span class="drawer-nav-desc">Nhập nhiệt độ đo được → Tính thời gian hợp lý</span>
-            </span>
-          </button>
-
-          <button type="button" class="drawer-nav-item" data-drawer-branch="speedcryo" data-drawer-tab="belts">
-            <span class="drawer-nav-num">03</span>
-            <span>
-              <span class="drawer-nav-title">Bảng tra &amp; Mô phỏng 3 Belt</span>
-              <span class="drawer-nav-desc">Tra cứu vòng quay &amp; hồ sơ Xoài tươi</span>
-            </span>
-          </button>
-        </div>
       </div>
 
-      <!-- NHÁNH 2.0: FAM TRIDIS 180 (MÁY CẮT 3 CHIỀU) -->
+      <!-- NHÁNH 2.0: FAM TRIDIS 180 (BẤM 1 CHẠM HIỂN THỊ LUÔN) -->
       <div class="branch-card branch-tridis" id="branchTridis180">
-        <button type="button" class="branch-head" id="btnToggleBranchTridis180" aria-expanded="true">
+        <button type="button" class="branch-head branch-direct-btn" id="btnSelectBranchTridis180" data-drawer-branch="tridis180" data-drawer-tab="tridis-select">
           <div class="branch-head-left">
             <span class="branch-code">Nhánh 2.0 • Máy cắt 3 chiều</span>
             <span class="branch-name">FAM TRIDIS™ 180</span>
-            <span class="branch-sub">Vận hành, chọn bộ dao &amp; SOP tháo lắp dao</span>
+            <span class="branch-sub">Vận hành, bộ dao 1–2–3, miếng chêm &amp; SOP tháo lắp</span>
+            <span class="branch-palette-dots" aria-hidden="true">
+              <span class="branch-palette-dot" style="background:#0672E1;"></span>
+              <span class="branch-palette-dot" style="background:#FEFEFE;"></span>
+              <span class="branch-palette-dot" style="background:#FB9586;"></span>
+            </span>
           </div>
-          <span class="branch-chev">▼</span>
+          <span class="branch-direct-go">Mở →</span>
         </button>
-
-        <div class="branch-items">
-          <button type="button" class="drawer-nav-item" data-drawer-branch="tridis180" data-drawer-tab="tridis-select">
-            <span class="drawer-nav-num">01</span>
-            <span>
-              <span class="drawer-nav-title">Chọn Bộ Dao &amp; Thông Số Cắt</span>
-              <span class="drawer-nav-desc">Phân loại mặt hàng/kích cỡ → Chọn 3 trục dao</span>
-            </span>
-          </button>
-
-          <button type="button" class="drawer-nav-item" data-drawer-branch="tridis180" data-drawer-tab="tridis-sop">
-            <span class="drawer-nav-num">02</span>
-            <span>
-              <span class="drawer-nav-title">Tháo Lắp Dao (SOP) &amp; Đối Chiếu</span>
-              <span class="drawer-nav-desc">Kiểm tra lệch lược/dao &amp; Checklist LOTO an toàn</span>
-            </span>
-          </button>
-
-          <button type="button" class="drawer-nav-item" data-drawer-branch="tridis180" data-drawer-tab="tridis-matrix">
-            <span class="drawer-nav-num">03</span>
-            <span>
-              <span class="drawer-nav-title">Ma Trận Bộ Dao &amp; Xử Lý Sự Cố</span>
-              <span class="drawer-nav-desc">Bảng tra mặt hàng – bộ dao &amp; thông số Tridis 180</span>
-            </span>
-          </button>
-        </div>
       </div>
 
       <!-- NHÁNH MỞ RỘNG TƯƠNG LAI -->
       <div class="branch-upcoming">
         <strong>+ NHÁNH 3.0 • MỞ RỘNG SẮP TỚI</strong>
-        Các công đoạn / thiết bị khác của <em>Word Tool Help Us</em> sẽ được gắn thêm vào danh mục này để vận hành chuyển đổi nhanh trên cùng một giao diện.
+        Các công đoạn / thiết bị khác của <em>Word Tool Help Us</em> sẽ được gắn thêm vào danh mục này để vận hành chuyển đổi 1 chạm.
       </div>
     </div>
 
@@ -675,7 +633,7 @@
           </div>
 
           <div class="field">
-            <label for="trProduct">Phân theo Mặt hàng <span class="hint">Sẵn sàng cập nhật thêm ở Tab 03</span></label>
+            <label for="trProduct">Phân loại mặt hàng (Size cắt) <span class="hint">5 → 20 mm</span></label>
             <select id="trProduct"></select>
           </div>
           <div id="trProductHint" style="font-size:11.5px;color:var(--cyan);margin-top:-6px;margin-bottom:12px;"></div>

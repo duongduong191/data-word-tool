@@ -18,13 +18,23 @@
   const $ = (id) => document.getElementById(id);
 
   // -------------------- THEME TOGGLE --------------------
+  let speedCryoTheme = 'dark';
+  let tridisDarkMode = false;
+
   function initTheme() {
-    const saved = localStorage.getItem('speedcryo_theme') || 'dark';
-    applyTheme(saved);
+    speedCryoTheme = localStorage.getItem('speedcryo_theme') || 'dark';
+    tridisDarkMode = localStorage.getItem('tridis_dark_mode') === 'true';
+    applyThemeForActiveBranch();
     $('btnToggleTheme').addEventListener('click', () => {
-      const next = document.body.classList.contains('light-theme') ? 'dark' : 'light';
-      localStorage.setItem('speedcryo_theme', next);
-      applyTheme(next);
+      const isTridis = document.body.classList.contains('branch-theme-tridis');
+      if (isTridis) {
+        tridisDarkMode = !tridisDarkMode;
+        localStorage.setItem('tridis_dark_mode', String(tridisDarkMode));
+      } else {
+        speedCryoTheme = speedCryoTheme === 'light' ? 'dark' : 'light';
+        localStorage.setItem('speedcryo_theme', speedCryoTheme);
+      }
+      applyThemeForActiveBranch();
       // Re-render charts for updated axis colors
       updateRecommend();
       updateCalibrate();
@@ -35,11 +45,20 @@
     });
   }
 
-  function applyTheme(mode) {
-    const isLight = mode === 'light';
-    document.body.classList.toggle('light-theme', isLight);
-    $('themeIcon').textContent = isLight ? '🌙' : '☀️';
-    $('themeLabel').textContent = isLight ? 'Nền tối HUD' : 'Nền sáng';
+  function applyThemeForActiveBranch() {
+    const isTridis = document.body.classList.contains('branch-theme-tridis');
+    if (isTridis) {
+      document.body.classList.remove('light-theme');
+      document.body.classList.toggle('tridis-dark-mode', tridisDarkMode);
+      $('themeIcon').textContent = tridisDarkMode ? '☀️' : '🌙';
+      $('themeLabel').textContent = tridisDarkMode ? 'Nền sáng #FEFEFE' : 'Nền tối Biển';
+    } else {
+      document.body.classList.remove('tridis-dark-mode');
+      const isLight = speedCryoTheme === 'light';
+      document.body.classList.toggle('light-theme', isLight);
+      $('themeIcon').textContent = isLight ? '🌙' : '☀️';
+      $('themeLabel').textContent = isLight ? 'Nền tối HUD' : 'Nền sáng';
+    }
   }
 
   function getChartColors() {
@@ -84,23 +103,12 @@
       }
     });
 
-    if (branchToggle && branchCard) {
-      branchToggle.addEventListener('click', () => {
-        const collapsed = branchCard.classList.toggle('collapsed');
-        branchToggle.setAttribute('aria-expanded', String(!collapsed));
-      });
-    }
-    if (tridisBranchToggle && tridisBranchCard) {
-      tridisBranchToggle.addEventListener('click', () => {
-        const collapsed = tridisBranchCard.classList.toggle('collapsed');
-        tridisBranchToggle.setAttribute('aria-expanded', String(!collapsed));
-      });
-    }
-
-    document.querySelectorAll('.drawer-nav-item').forEach((item) => {
+    document.querySelectorAll('.branch-direct-btn, .drawer-nav-item').forEach((item) => {
       item.addEventListener('click', () => {
-        switchTab(item.dataset.drawerTab);
-        setDrawerOpen(false);
+        if (item.dataset.drawerTab) {
+          switchTab(item.dataset.drawerTab);
+          setDrawerOpen(false);
+        }
       });
     });
   }
@@ -123,6 +131,9 @@
     const branchTridis = $('branchTridis180');
     const pill = $('activeBranchPill');
     const foot = $('drawerFootText');
+
+    document.body.classList.toggle('branch-theme-tridis', isTridis);
+    applyThemeForActiveBranch();
 
     if (speedBar) speedBar.classList.toggle('hidden-bar', isTridis);
     if (tridisBar) tridisBar.classList.toggle('hidden-bar', !isTridis);
