@@ -306,31 +306,10 @@ window.Tridis180App = (function () {
     bar.querySelectorAll('.size-pill-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         selectedSizeMm = Number(btn.dataset.sizeMm);
-        const match = ENG.getAllProducts().find((p) => p.sizeMm === selectedSizeMm);
-        if ($('trProduct') && match) $('trProduct').value = match.id;
         renderSizePills();
         updateSelectTab();
       });
     });
-  }
-
-  function populateProductDropdown() {
-    const sel = $('trProduct');
-    if (!sel) return;
-    const prevVal = sel.value || `dice-${selectedSizeMm}`;
-    const prods = ENG.getAllProducts();
-    sel.innerHTML = prods
-      .map(
-        (p) =>
-          `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)}</option>`
-      )
-      .join('');
-    if ([...sel.options].some((o) => o.value === prevVal)) {
-      sel.value = prevVal;
-    } else {
-      const match = prods.find((p) => p.sizeMm === selectedSizeMm);
-      if (match) sel.value = match.id;
-    }
   }
 
   function renderView3DTabs() {
@@ -352,12 +331,10 @@ window.Tridis180App = (function () {
   }
 
   function updateSelectTab() {
-    if (!$('trProduct')) return;
-    const prodId = $('trProduct').value;
+    if (!$('trSizePillBar')) return;
     const plan = ENG.evaluateKitPlan({
-      productId: prodId,
       sizeMm: selectedSizeMm,
-      rawBlockMm: Number($('trRawBlockMm').value),
+      rawBlockMm: 120,
     });
 
     if (plan.sizeMm !== selectedSizeMm) {
@@ -369,9 +346,7 @@ window.Tridis180App = (function () {
     const fmt = ENG.fmt;
     const td = DB.toolDiagrams;
 
-    $('trProductHint').textContent = plan.product
-      ? `${plan.product.category} • ${plan.product.note}`
-      : `Hạt lựu ${kit.label} (${kit.groupTag})`;
+    $('trProductHint').textContent = `Đang chọn: Hạt lựu ${kit.label} • ${kit.groupTag}`;
 
     $('trSpecTag').textContent = `Hạt lựu ${kit.label}`;
     $('trGroupTag').textContent = kit.groupTag;
@@ -464,10 +439,10 @@ window.Tridis180App = (function () {
         <div class="kpi-val amber">${plan.metrics.totalDao2Pieces} món</div>
         <div class="kpi-sub">${d2.knives} dao + ${plan.metrics.totalSpacerPieces} đệm + 2 đầu + lược/chêm</div>
       </div>
-      <div class="kpi-box ${plan.highlights.rawInput ? 'neon-alert-card' : ''}">
-        <div class="kpi-label">Khối hàng đầu vào</div>
-        <div class="kpi-val">${plan.rawBlockMm} mm</div>
-        <div class="kpi-sub">Giới hạn buồng: ≤ 180 mm</div>
+      <div class="kpi-box">
+        <div class="kpi-label">Miếng chêm Dao 1 (Pos. 3)</div>
+        <div class="kpi-val" style="color:var(--amber);">${fmt(d1.shimThicknessMm)} mm</div>
+        <div class="kpi-sub">Mã chuẩn FAM ${escapeHtml(d1.shimPartNo)}</div>
       </div>
     `;
 
@@ -702,138 +677,30 @@ window.Tridis180App = (function () {
       });
   }
 
-  // -------------------- TAB 03: BẢNG TỔNG HỢP 7 BỘ DAO & QUẢN LÝ MẶT HÀNG --------------------
-  function renderMatrixTable() {
-    const tbody = document.querySelector('#trMatrixTable tbody');
-    if (!tbody) return;
-    const fmt = ENG.fmt;
-
-    tbody.innerHTML = DB.kits
-      .map((k) => {
-        const stackMm = ENG.calcTotalStackMm(k);
-        const spacerDesc = k.dao2.spacers
-          .map((s) => `${s.count} vòng × ${fmt(s.thicknessMm)} mm`)
-          .join('<br />+ ');
-        return `
-          <tr>
-            <td><strong>${escapeHtml(k.label)}</strong></td>
-            <td style="text-align:left;white-space:normal;">
-              <strong class="dao1-cell-text">${k.dao1.grooves} rãnh × ${fmt(k.dao1.grooveWidthMm)} mm</strong>
-              <div style="font-size:10.5px;color:var(--text-2);font-family:var(--mono);">FAM ${k.dao1.famPartNo} • Chêm ${fmt(k.dao1.shimThicknessMm)}mm (${k.dao1.shimPartNo})</div>
-              ${k.dao1.sharedWithSize ? `<div style="font-size:10.5px;color:var(--cyan);font-family:var(--font);">Dùng chung bộ ${k.dao1.sharedWithSize} mm</div>` : ''}
-            </td>
-            <td style="text-align:left;white-space:normal;">
-              <strong class="dao2-cell-text">${k.dao2.knives} dao × ${fmt(k.dao2.knifeThicknessMm)} mm</strong>
-              <div style="font-size:11px;color:var(--text-2);">${spacerDesc}</div>
-            </td>
-            <td style="text-align:left;white-space:normal;font-size:11.5px;">${escapeHtml(k.dao2.endRings.spec)}</td>
-            <td style="text-align:left;white-space:normal;">
-              <div>Lược ${k.dao2.comb.pieceSizeMm} mm (${k.dao2.comb.slots} khe × ${fmt(k.dao2.comb.slotWidthMm)})</div>
-              <strong style="color:var(--amber);">Chêm góc: ${fmt(k.dao2.wedgeMm)} mm</strong>
-            </td>
-            <td style="color:var(--green);font-weight:800;">${k.dao3.blades} cánh</td>
-            <td>${fmt(stackMm)} mm</td>
-            <td>
-              <button type="button" class="matrix-apply-btn" data-pick-size="${k.sizeMm}">Xem bộ →</button>
-            </td>
-          </tr>
-        `;
-      })
-      .join('');
-
-    tbody.querySelectorAll('.matrix-apply-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        selectedSizeMm = Number(btn.dataset.pickSize);
-        const match = ENG.getAllProducts().find((p) => p.sizeMm === selectedSizeMm);
-        if ($('trProduct') && match) $('trProduct').value = match.id;
-        renderSizePills();
-        updateSelectTab();
-        if (window.WordToolNav && typeof window.WordToolNav.switchTab === 'function') {
-          window.WordToolNav.switchTab('tridis-select');
-        }
-      });
-    });
-  }
-
-  function renderProductsTable() {
-    const tbody = document.querySelector('#trProductsTable tbody');
-    if (!tbody) return;
-    const fmt = ENG.fmt;
-    const prods = ENG.getAllProducts();
-
-    tbody.innerHTML = prods
-      .map((p) => {
-        const k = ENG.getKit(p.sizeMm);
-        return `
-          <tr>
-            <td>${escapeHtml(p.code)}</td>
-            <td style="text-align:left;font-family:var(--font);font-weight:700;color:var(--text-0);white-space:normal;">${escapeHtml(p.name)}</td>
-            <td><strong style="color:var(--cyan);">${escapeHtml(k.label)}</strong></td>
-            <td style="font-size:11.5px;">D1:${k.dao1.grooves}r • D2:${k.dao2.knives}d/chêm ${fmt(k.dao2.wedgeMm)} • D3:${k.dao3.blades}c</td>
-            <td style="text-align:left;font-family:var(--font);font-size:11.5px;color:var(--text-2);white-space:normal;">${escapeHtml(p.note || '')}</td>
-            <td>
-              <button type="button" class="matrix-apply-btn" data-run-prod="${escapeHtml(p.id)}">Chọn →</button>
-              ${
-                p.isCustom
-                  ? `<button type="button" class="matrix-apply-btn" style="border-color:var(--neon-red);color:var(--neon-red-bright);margin-left:4px;" data-del-prod="${escapeHtml(p.id)}">✕</button>`
-                  : ''
-              }
-            </td>
-          </tr>
-        `;
-      })
-      .join('');
-
-    tbody.querySelectorAll('[data-run-prod]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const pid = btn.dataset.runProd;
-        populateProductDropdown();
-        $('trProduct').value = pid;
-        updateSelectTab();
-        if (window.WordToolNav && typeof window.WordToolNav.switchTab === 'function') {
-          window.WordToolNav.switchTab('tridis-select');
-        }
-      });
-    });
-
-    tbody.querySelectorAll('[data-del-prod]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        ENG.removeCustomProduct(btn.dataset.delProd);
-        populateProductDropdown();
-        renderProductsTable();
-      });
-    });
-  }
-
+  // -------------------- CẨM NANG XỬ LÝ SỰ CỐ & AN TOÀN (TRONG TAB 02) --------------------
   function renderReferenceCards() {
     const m = DB.machine;
-    $('trMachineSpecs').innerHTML = `
-      <div class="spec-kv"><div class="spec-kv-label">Model &amp; Bề rộng trống</div><div class="spec-kv-val">${escapeHtml(m.modelCode)}</div></div>
-      <div class="spec-kv"><div class="spec-kv-label">7 Bộ Size hạt lựu thực tế</div><div class="spec-kv-val" style="color:var(--green);">5 · 6 · 8 · 10 · 12 · 15 · 20 mm</div></div>
-      <div class="spec-kv"><div class="spec-kv-label">Nhóm dao tròn mỏng 1,0 mm</div><div class="spec-kv-val">Size 5, 6, 8 mm (Rãnh 2,4 mm)</div></div>
-      <div class="spec-kv"><div class="spec-kv-label">Nhóm dao tròn dày 2,2 mm</div><div class="spec-kv-val">Size 10, 12, 15, 20 mm (Rãnh 4,0 mm)</div></div>
-      <div class="spec-kv"><div class="spec-kv-label">Liên thông đặc biệt 10 ↔ 20 mm</div><div class="spec-kv-val" style="color:var(--amber);">Chung Dao 1 (19r) + Lược 10 + 18 đệm 7,8</div></div>
-      <div class="spec-kv"><div class="spec-kv-label">Bộ giá đỡ gắn lược</div><div class="spec-kv-val">Tấm cắt 5 – 20 mm (Theo máy)</div></div>
-    `;
-
-    $('trSafetyPoints').innerHTML = m.safetyPoints
-      .map(
-        (sp) =>
-          `<div class="alert-item ${sp.level === 'danger' ? 'neon-warn' : sp.level}"><strong>[${escapeHtml(sp.code)}] ${escapeHtml(sp.name)}:</strong> ${escapeHtml(sp.detail)}</div>`
-      )
-      .join('');
-
-    $('trTroubleGrid').innerHTML = DB.troubleshooting
-      .map(
-        (tr) => `
-        <div class="trouble-card ${tr.severity}">
-          <div class="trouble-title">⚠️ ${escapeHtml(tr.symptom)}</div>
-          <div class="trouble-cause"><strong>Nguyên nhân:</strong> ${escapeHtml(tr.causes)}</div>
-          <div class="trouble-action"><strong>Xử lý chuẩn:</strong> ${escapeHtml(tr.action)}</div>
-        </div>
-      `
-      )
-      .join('');
+    if ($('trSafetyPoints')) {
+      $('trSafetyPoints').innerHTML = m.safetyPoints
+        .map(
+          (sp) =>
+            `<div class="alert-item ${sp.level === 'danger' ? 'neon-warn' : sp.level}"><strong>[${escapeHtml(sp.code)}] ${escapeHtml(sp.name)}:</strong> ${escapeHtml(sp.detail)}</div>`
+        )
+        .join('');
+    }
+    if ($('trTroubleGrid')) {
+      $('trTroubleGrid').innerHTML = DB.troubleshooting
+        .map(
+          (tr) => `
+          <div class="trouble-card ${tr.severity}">
+            <div class="trouble-title">⚠️ ${escapeHtml(tr.symptom)}</div>
+            <div class="trouble-cause"><strong>Nguyên nhân:</strong> ${escapeHtml(tr.causes)}</div>
+            <div class="trouble-action"><strong>Xử lý chuẩn:</strong> ${escapeHtml(tr.action)}</div>
+          </div>
+        `
+        )
+        .join('');
+    }
   }
 
   // -------------------- KHỞI TẠO --------------------
@@ -842,26 +709,13 @@ window.Tridis180App = (function () {
     initialized = true;
 
     renderSizePills();
-    populateProductDropdown();
     renderView3DTabs();
 
     $('trPrevSize').innerHTML = DB.kits
       .map((k) => `<option value="${k.sizeMm}">Đang lắp bộ ${k.label}</option>`)
       .join('');
-    $('trPrevSize').value = '20'; // Mặc định so sánh 20mm -> 10mm để thấy ngay logic dùng chung!
+    $('trPrevSize').value = '20'; // Mặc định so sánh 20mm -> 10mm để thấy ngay logic dùng chung
 
-    $('trProduct').addEventListener('change', () => {
-      if ($('trProduct').value !== 'direct-size') {
-        const found = ENG.getAllProducts().find((p) => p.id === $('trProduct').value);
-        if (found) {
-          selectedSizeMm = found.sizeMm;
-          $('trRawBlockMm').value = found.maxBlockMm || 120;
-          renderSizePills();
-        }
-      }
-      updateSelectTab();
-    });
-    $('trRawBlockMm').addEventListener('input', updateSelectTab);
     $('trPrevSize').addEventListener('change', updateSelectTab);
 
     $('btnTrGoSop').addEventListener('click', () => {
@@ -872,7 +726,7 @@ window.Tridis180App = (function () {
       }
     });
 
-    // Tab 02 Audit & SOP
+    // Tab 02 Audit, SOP & Troubleshooting
     populateAuditDropdowns();
     syncAuditToMatchingTarget();
 
@@ -905,34 +759,6 @@ window.Tridis180App = (function () {
       renderSopChecklist();
     });
     renderSopChecklist();
-
-    // Tab 03 Matrix & Quick Product Add
-    $('newProdSize').innerHTML = DB.kits
-      .map((k) => `<option value="${k.sizeMm}">Bộ ${k.label}</option>`)
-      .join('');
-    $('newProdSize').value = '15';
-
-    $('btnAddCustomProd').addEventListener('click', () => {
-      const nameVal = $('newProdName').value.trim();
-      if (!nameVal) {
-        $('newProdName').focus();
-        return;
-      }
-      ENG.addCustomProduct({
-        code: $('newProdCode').value.trim(),
-        name: nameVal,
-        sizeMm: Number($('newProdSize').value),
-        note: $('newProdNote').value.trim(),
-      });
-      $('newProdCode').value = '';
-      $('newProdName').value = '';
-      $('newProdNote').value = '';
-      populateProductDropdown();
-      renderProductsTable();
-    });
-
-    renderMatrixTable();
-    renderProductsTable();
     renderReferenceCards();
     updateSelectTab();
   }
@@ -947,10 +773,6 @@ window.Tridis180App = (function () {
     if (!initialized) init();
     if (tabId === 'tridis-select') updateSelectTab();
     if (tabId === 'tridis-sop') updateAuditTab();
-    if (tabId === 'tridis-matrix') {
-      renderMatrixTable();
-      renderProductsTable();
-    }
   }
 
   return {

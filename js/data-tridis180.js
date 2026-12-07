@@ -127,14 +127,14 @@ window.TRIDIS180_DB = {
   ],
 
   /**
-   * 6 HÌNH MÔ PHỎNG 3D CỦA MÁY & VỊ TRÍ DAO 1-2-3 + SƠ ĐỒ NGUYÊN LÝ FAM
+   * 2 HÌNH MÔ PHỎNG 3D VỊ TRÍ LẮP ĐẶT BỘ DAO 1 - 2 - 3 (CẬN CẢNH & CHÍNH DIỆN)
    */
   views3D: [
     {
       id: 'closeup-123',
       src: 'img/tridis/tridis_knives_closeup.jpg',
-      title: 'Cận cảnh 3 vị trí lắp dao: 1 (Màu Vàng: Dao 1 + Miếng chêm) · 2 (Màu Hồng: Dao khoanh) · 3 (Màu Xanh lá: Dao trái khế)',
-      shortLabel: '1. Cận cảnh 1-2-3',
+      title: 'Hình cận cảnh 3 vị trí lắp dao: 1 (Màu Vàng: Dao phẳng cắt lát & miếng chêm) · 2 (Màu Hồng: Dao khoanh & Lược) · 3 (Màu Xanh lá: Dao trái khế)',
+      shortLabel: '1. Hình cận cảnh',
       hasColorPins: true,
       viewBox: [1024, 660],
       pins: {
@@ -146,8 +146,8 @@ window.TRIDIS180_DB = {
     {
       id: 'front-123',
       src: 'img/tridis/tridis_knives_front.jpg',
-      title: 'Góc chính diện cụm Dao 1 (Vàng) – Dao 2 (Hồng) – Dao 3 (Xanh lá) & Tủ điều khiển',
-      shortLabel: '2. Chính diện 1-2-3',
+      title: 'Hình chính diện 3 vị trí lắp dao: 1 (Màu Vàng: Dao phẳng cắt lát & miếng chêm) · 2 (Màu Hồng: Dao khoanh & Lược) · 3 (Màu Xanh lá: Dao trái khế)',
+      shortLabel: '2. Hình chính diện',
       hasColorPins: true,
       viewBox: [1024, 602],
       pins: {
@@ -155,41 +155,6 @@ window.TRIDIS180_DB = {
         2: { targetX: 494, targetY: 367, cardX: 22, cardY: 318 },
         3: { targetX: 496, targetY: 443, cardX: 22, cardY: 440 },
       },
-    },
-    {
-      id: 'overview',
-      src: 'img/tridis/tridis_overview.jpg',
-      title: 'Tổng thể máy FAM Tridis 180 trên khung chân bánh xe (1577,5 × 1299,4 × 1772,2 mm)',
-      shortLabel: '3. Tổng thể máy',
-      hasColorPins: false,
-    },
-    {
-      id: 'hopper-drum',
-      src: 'img/tridis/tridis_3d_hopper.jpg',
-      title: 'Phễu nạp nguyên liệu, trống cắt ly tâm 180 mm & máng xả thành phẩm',
-      shortLabel: '4. Phễu & Máng xả',
-      hasColorPins: false,
-    },
-    {
-      id: 'rear-motor',
-      src: 'img/tridis/tridis_rear_motor.jpg',
-      title: 'Mặt sau: Tủ điện biến tần, nút điều khiển/E-Stop & Động cơ 2,2 kW',
-      shortLabel: '5. Tủ điện & Motor',
-      hasColorPins: false,
-    },
-    {
-      id: 'side-view',
-      src: 'img/tridis/tridis_side.jpg',
-      title: 'Góc nhìn ngang: Độ nghiêng phễu nạp, buồng trống 180 mm & cụm motor sau',
-      shortLabel: '6. Mặt bên máy',
-      hasColorPins: false,
-    },
-    {
-      id: 'fam-principle',
-      src: 'img/tridis/tool_principle.png',
-      title: 'Sơ đồ nguyên lý cắt 3 bước chính hãng FAM Tridis 180 (Slices → Strips → Dices)',
-      shortLabel: '7. Nguyên lý FAM',
-      hasColorPins: false,
     },
   ],
 

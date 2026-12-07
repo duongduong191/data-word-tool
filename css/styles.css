@@ -1287,6 +1287,9 @@ input[type='range'] {
 .tab-bar.hidden-bar {
   display: none;
 }
+.tab-bar.tab-bar-2col {
+  grid-template-columns: repeat(2, 1fr);
+}
 
 .blade-grid {
   display: grid;
