@@ -29,6 +29,9 @@
       updateRecommend();
       updateCalibrate();
       renderEshChart();
+      if (window.Tridis180App && typeof window.Tridis180App.onThemeChanged === 'function') {
+        window.Tridis180App.onThemeChanged();
+      }
     });
   }
 
@@ -60,6 +63,8 @@
     const drawer = $('moduleDrawer');
     const branchCard = $('branchSpeedCryo');
     const branchToggle = $('btnToggleBranchSpeedCryo');
+    const tridisBranchCard = $('branchTridis180');
+    const tridisBranchToggle = $('btnToggleBranchTridis180');
 
     function setDrawerOpen(isOpen) {
       drawer.classList.toggle('open', isOpen);
@@ -85,6 +90,12 @@
         branchToggle.setAttribute('aria-expanded', String(!collapsed));
       });
     }
+    if (tridisBranchToggle && tridisBranchCard) {
+      tridisBranchToggle.addEventListener('click', () => {
+        const collapsed = tridisBranchCard.classList.toggle('collapsed');
+        tridisBranchToggle.setAttribute('aria-expanded', String(!collapsed));
+      });
+    }
 
     document.querySelectorAll('.drawer-nav-item').forEach((item) => {
       item.addEventListener('click', () => {
@@ -94,7 +105,7 @@
     });
   }
 
-  // -------------------- TAB NAVIGATION --------------------
+  // -------------------- TAB & BRANCH NAVIGATION --------------------
   function initTabs() {
     const buttons = document.querySelectorAll('.tab-btn');
     buttons.forEach((btn) => {
@@ -105,6 +116,28 @@
   }
 
   function switchTab(tabId) {
+    const isTridis = tabId && tabId.indexOf('tridis-') === 0;
+    const speedBar = $('speedCryoTabBar');
+    const tridisBar = $('tridisTabBar');
+    const branchSpeed = $('branchSpeedCryo');
+    const branchTridis = $('branchTridis180');
+    const pill = $('activeBranchPill');
+    const foot = $('drawerFootText');
+
+    if (speedBar) speedBar.classList.toggle('hidden-bar', isTridis);
+    if (tridisBar) tridisBar.classList.toggle('hidden-bar', !isTridis);
+    if (branchSpeed) branchSpeed.classList.toggle('branch-active', !isTridis);
+    if (branchTridis) branchTridis.classList.toggle('branch-active', isTridis);
+
+    if (pill) {
+      pill.textContent = isTridis ? 'FAM TRIDIS 180 • MÁY CẮT' : 'SPEEDCRYO';
+    }
+    if (foot) {
+      foot.textContent = isTridis
+        ? 'WORD TOOL HELP US • Nhánh hiện tại: FAM TRIDIS™ 180'
+        : 'WORD TOOL HELP US • Nhánh hiện tại: SPEEDCRYO';
+    }
+
     document.querySelectorAll('.tab-btn').forEach((b) => {
       const isAct = b.dataset.tab === tabId;
       b.classList.toggle('active', isAct);
@@ -119,7 +152,12 @@
     if (tabId === 'belts') {
       renderEshChart();
     }
+    if (isTridis && window.Tridis180App && typeof window.Tridis180App.onTabActivated === 'function') {
+      window.Tridis180App.onTabActivated(tabId);
+    }
   }
+
+  window.WordToolNav = { switchTab };
 
   // -------------------- SVG MÔ PHỎNG HẦM ĐÔNG (THEO HÌNH HMI 2 + LINE CHỮ Z) --------------------
   function renderFanIcon(cx, cy, r, durSec, isAlert, isLight) {
@@ -1174,8 +1212,18 @@
     initRecommendTab();
     initCalibrateTab();
     initBeltsTab();
+    if (window.Tridis180App && typeof window.Tridis180App.init === 'function') {
+      window.Tridis180App.init();
+    }
     const hashTab = (window.location.hash || '').replace('#', '');
-    if (hashTab === 'calibrate' || hashTab === 'belts' || hashTab === 'recommend') {
+    if (
+      hashTab === 'calibrate' ||
+      hashTab === 'belts' ||
+      hashTab === 'recommend' ||
+      hashTab === 'tridis-select' ||
+      hashTab === 'tridis-sop' ||
+      hashTab === 'tridis-matrix'
+    ) {
       switchTab(hashTab);
     }
     if (hashTab === 'menu') {

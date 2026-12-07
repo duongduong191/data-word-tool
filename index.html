@@ -47,10 +47,10 @@
 
     <div class="drawer-body">
       <!-- NHÁNH 1.0: SPEEDCRYO -->
-      <div class="branch-card" id="branchSpeedCryo">
+      <div class="branch-card branch-active" id="branchSpeedCryo">
         <button type="button" class="branch-head" id="btnToggleBranchSpeedCryo" aria-expanded="true">
           <div class="branch-head-left">
-            <span class="branch-code">Nhánh 1.0 • Đang hoạt động</span>
+            <span class="branch-code">Nhánh 1.0 • Cấp đông Nitơ</span>
             <span class="branch-name">SPEEDCRYO</span>
             <span class="branch-sub">Máy cấp đông Nitơ JSSD-11 • 3 tầng chữ Z</span>
           </div>
@@ -58,7 +58,7 @@
         </button>
 
         <div class="branch-items">
-          <button type="button" class="drawer-nav-item active" data-drawer-tab="recommend">
+          <button type="button" class="drawer-nav-item active" data-drawer-branch="speedcryo" data-drawer-tab="recommend">
             <span class="drawer-nav-num">01</span>
             <span>
               <span class="drawer-nav-title">Đề xuất cài đặt ban đầu</span>
@@ -66,7 +66,7 @@
             </span>
           </button>
 
-          <button type="button" class="drawer-nav-item" data-drawer-tab="calibrate">
+          <button type="button" class="drawer-nav-item" data-drawer-branch="speedcryo" data-drawer-tab="calibrate">
             <span class="drawer-nav-num">02</span>
             <span>
               <span class="drawer-nav-title">Hiệu chỉnh từ thực tế</span>
@@ -74,7 +74,7 @@
             </span>
           </button>
 
-          <button type="button" class="drawer-nav-item" data-drawer-tab="belts">
+          <button type="button" class="drawer-nav-item" data-drawer-branch="speedcryo" data-drawer-tab="belts">
             <span class="drawer-nav-num">03</span>
             <span>
               <span class="drawer-nav-title">Bảng tra &amp; Mô phỏng 3 Belt</span>
@@ -84,32 +84,86 @@
         </div>
       </div>
 
+      <!-- NHÁNH 2.0: FAM TRIDIS 180 (MÁY CẮT 3 CHIỀU) -->
+      <div class="branch-card branch-tridis" id="branchTridis180">
+        <button type="button" class="branch-head" id="btnToggleBranchTridis180" aria-expanded="true">
+          <div class="branch-head-left">
+            <span class="branch-code">Nhánh 2.0 • Máy cắt 3 chiều</span>
+            <span class="branch-name">FAM TRIDIS™ 180</span>
+            <span class="branch-sub">Vận hành, chọn bộ dao &amp; SOP tháo lắp dao</span>
+          </div>
+          <span class="branch-chev">▼</span>
+        </button>
+
+        <div class="branch-items">
+          <button type="button" class="drawer-nav-item" data-drawer-branch="tridis180" data-drawer-tab="tridis-select">
+            <span class="drawer-nav-num">01</span>
+            <span>
+              <span class="drawer-nav-title">Chọn Bộ Dao &amp; Thông Số Cắt</span>
+              <span class="drawer-nav-desc">Phân loại mặt hàng/kích cỡ → Chọn 3 trục dao</span>
+            </span>
+          </button>
+
+          <button type="button" class="drawer-nav-item" data-drawer-branch="tridis180" data-drawer-tab="tridis-sop">
+            <span class="drawer-nav-num">02</span>
+            <span>
+              <span class="drawer-nav-title">Tháo Lắp Dao (SOP) &amp; Đối Chiếu</span>
+              <span class="drawer-nav-desc">Kiểm tra lệch lược/dao &amp; Checklist LOTO an toàn</span>
+            </span>
+          </button>
+
+          <button type="button" class="drawer-nav-item" data-drawer-branch="tridis180" data-drawer-tab="tridis-matrix">
+            <span class="drawer-nav-num">03</span>
+            <span>
+              <span class="drawer-nav-title">Ma Trận Bộ Dao &amp; Xử Lý Sự Cố</span>
+              <span class="drawer-nav-desc">Bảng tra mặt hàng – bộ dao &amp; thông số Tridis 180</span>
+            </span>
+          </button>
+        </div>
+      </div>
+
       <!-- NHÁNH MỞ RỘNG TƯƠNG LAI -->
       <div class="branch-upcoming">
-        <strong>+ NHÁNH 2.0 • MỞ RỘNG SẮP TỚI</strong>
+        <strong>+ NHÁNH 3.0 • MỞ RỘNG SẮP TỚI</strong>
         Các công đoạn / thiết bị khác của <em>Word Tool Help Us</em> sẽ được gắn thêm vào danh mục này để vận hành chuyển đổi nhanh trên cùng một giao diện.
       </div>
     </div>
 
-    <div class="drawer-foot">
+    <div class="drawer-foot" id="drawerFootText">
       WORD TOOL HELP US • Nhánh hiện tại: SPEEDCRYO
     </div>
   </aside>
 
   <main class="app-shell">
-    <!-- 3 MAIN TABS -->
-    <nav class="tab-bar" role="tablist">
-      <button type="button" class="tab-btn active" data-tab="recommend" role="tab" aria-selected="true">
+    <!-- 3 MAIN TABS: NHÁNH 1.0 (SPEEDCRYO) -->
+    <nav class="tab-bar" id="speedCryoTabBar" role="tablist" aria-label="Tab vận hành SPEEDCRYO">
+      <button type="button" class="tab-btn active" data-branch="speedcryo" data-tab="recommend" role="tab" aria-selected="true">
         <span class="tab-num">01</span>
         <span>Đề xuất cài đặt ban đầu<br /><small style="font-weight:500;color:var(--text-2);">Chọn sản phẩm → Gợi ý Quạt, Xả N2, 3 Belt</small></span>
       </button>
-      <button type="button" class="tab-btn" data-tab="calibrate" role="tab" aria-selected="false">
+      <button type="button" class="tab-btn" data-branch="speedcryo" data-tab="calibrate" role="tab" aria-selected="false">
         <span class="tab-num">02</span>
         <span>Hiệu chỉnh từ thực tế<br /><small style="font-weight:500;color:var(--text-2);">Nhập nhiệt độ đo được → Tính thời gian hợp lý</small></span>
       </button>
-      <button type="button" class="tab-btn" data-tab="belts" role="tab" aria-selected="false">
+      <button type="button" class="tab-btn" data-branch="speedcryo" data-tab="belts" role="tab" aria-selected="false">
         <span class="tab-num">03</span>
         <span>Bảng tra &amp; Mô phỏng 3 Belt<br /><small style="font-weight:500;color:var(--text-2);">Tra cứu nhanh vòng quay &amp; hồ sơ Xoài tươi</small></span>
+      </button>
+    </nav>
+
+    <!-- 3 MAIN TABS: NHÁNH 2.0 (FAM TRIDIS 180) -->
+    <nav class="tab-bar hidden-bar" id="tridisTabBar" role="tablist" aria-label="Tab vận hành FAM TRIDIS 180">
+      <button type="button" class="tab-btn" data-branch="tridis180" data-tab="tridis-select" role="tab" aria-selected="false">
+        <span class="tab-num">01</span>
+        <span>Chọn Bộ Dao &amp; Thông Số Cắt<br /><small style="font-weight:500;color:var(--text-2);">Phân biệt mặt hàng &amp; kích cỡ → Bộ dao 3 trục</small></span>
+      </button>
+      <button type="button" class="tab-btn" data-branch="tridis180" data-tab="tridis-sop" role="tab" aria-selected="false">
+        <span class="tab-num">02</span>
+        <span>Tháo Lắp Dao (SOP) &amp; Kiểm Tra Lệch Cỡ<br /><small style="font-weight:500;color:var(--text-2);">Đối chiếu dao đang lắp &amp; Checklist LOTO an toàn</small></span>
+      </button>
+      <button type="button" class="tab-btn" data-branch="tridis180" data-tab="tridis-matrix" role="tab" aria-selected="false">
+        <span class="tab-num">03</span>
+        <span>Ma Trận Bộ Dao &amp; Xử Lý Sự Cố<br /><small style="font-weight:500;color:var(--text-2);">Tra cứu nhanh mặt hàng – bộ dao &amp; thông số Tridis 180</small></span>
       </button>
     </nav>
 
@@ -602,10 +656,351 @@
         </div>
       </div>
     </section>
+
+    <!-- ================================================================
+         NHÁNH 2.0 — TAB 01: CHỌN BỘ DAO 1-2-3 & MÔ PHỎNG 3D (FAM TRIDIS 180)
+         ================================================================ -->
+    <section id="tab-tridis-select" class="tab-panel">
+      <div class="two-col">
+        <!-- CỘT TRÁI: CHỌN SIZE HẠT LỰU / MẶT HÀNG & ĐỐI CHIẾU ĐỔI SIZE -->
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">🔪 Chọn Kích cỡ &amp; Mặt hàng cắt hạt lựu</div>
+            <span class="card-tag">7 Bộ Dao Thực Tế</span>
+          </div>
+
+          <div class="field">
+            <label>Chọn nhanh Size hạt lựu (mm) <span class="hint">5 → 20 mm</span></label>
+            <div class="size-pill-bar" id="trSizePillBar"></div>
+          </div>
+
+          <div class="field">
+            <label for="trProduct">Phân theo Mặt hàng <span class="hint">Sẵn sàng cập nhật thêm ở Tab 03</span></label>
+            <select id="trProduct"></select>
+          </div>
+          <div id="trProductHint" style="font-size:11.5px;color:var(--cyan);margin-top:-6px;margin-bottom:12px;"></div>
+
+          <div class="divider-title">Kiểm soát kích thước khối hàng nạp vào (≤ 180 mm)</div>
+          <div class="field">
+            <label for="trRawBlockMm">Cỡ khối hàng đông lạnh lớn nhất đưa vào phễu (mm)</label>
+            <input type="number" id="trRawBlockMm" min="15" max="260" step="5" value="120" />
+          </div>
+          <div style="font-size:11px;color:var(--text-2);margin-top:-6px;margin-bottom:12px;">
+            Buồng cắt FAM Tridis 180 rộng <code>180 mm</code> — khối hàng nạp vào khuyến nghị <code>≤ 170 mm</code>.
+          </div>
+
+          <div class="divider-title">Quy ước màu 3 vị trí dao trên mô hình 3D</div>
+          <div class="stack" style="gap:7px;margin-bottom:14px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;">
+              <span class="pos-color-pill pos-1">1 • MÀU VÀNG</span>
+              <strong style="color:var(--text-0);">Dao 1 — Dao phẳng cắt lát</strong>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;">
+              <span class="pos-color-pill pos-2">2 • MÀU HỒNG</span>
+              <strong style="color:var(--text-0);">Dao 2 — Dao khoanh &amp; Lược</strong>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;">
+              <span class="pos-color-pill pos-3">3 • MÀU XANH LÁ</span>
+              <strong style="color:var(--text-0);">Dao 3 — Dao trái khế</strong>
+            </div>
+          </div>
+
+          <div class="divider-title">So sánh đổi bộ dao từ Size chạy trước</div>
+          <div class="field">
+            <label for="trPrevSize">Size bộ dao đang gắn trước đó</label>
+            <select id="trPrevSize"></select>
+          </div>
+
+          <div class="btn-row" style="margin-top:8px;">
+            <button type="button" class="btn-primary" id="btnTrGoSop">🔧 Sang SOP Tháo Lắp &amp; Kiểm Tra →</button>
+          </div>
+        </div>
+
+        <!-- CỘT PHẢI: MÔ PHỎNG 3D VỊ TRÍ 1-2-3 TRÊN TOP + SƠ ĐỒ XẾP TRỤC DAO 2 + BOM + CHANGEOVER -->
+        <div class="stack">
+          <!-- 1. MÔ PHỎNG 3D THỰC TẾ 6 GÓC NHÌN + ĐÁNH DẤU 1 (VÀNG) - 2 (HỒNG) - 3 (XANH LÁ) -->
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">🎥 Mô phỏng 3D vị trí lắp đặt Bộ Dao 1 – 2 – 3 trên máy</div>
+              <span class="card-tag" id="trSpecTag">Size: 10 × 10 × 10 mm</span>
+            </div>
+            <div id="trSelect3DWrap"></div>
+            <div class="view3d-tabs" id="trView3DTabs"></div>
+            <div class="alert-list" id="trSelectAlerts" style="margin-top:12px;"></div>
+          </div>
+
+          <!-- 2. BA THẺ BỘ DAO 1 (VÀNG) - 2 (HỒNG) - 3 (XANH LÁ) -->
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">🧰 Thông số lắp đặt chi tiết 3 vị trí Dao 1 – Dao 2 – Dao 3</div>
+              <span class="card-tag" id="trGroupTag">Hệ rãnh chuẩn</span>
+            </div>
+            <div class="blade-grid" id="trBladeCards"></div>
+          </div>
+
+          <!-- 3. SƠ ĐỒ MẶT CẮT XẾP CHỒNG TRỤC DAO 2 (DAO KHOANH + VÒNG ĐỆM + LƯỢC + CHÊM GÓC) -->
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">📐 Sơ đồ xếp chồng trục Dao 2 (Dao khoanh) &amp; Ăn khớp rãnh Dao 1 – Lược</div>
+              <span class="card-tag" id="trStackTag">Tổng chồng: — mm</span>
+            </div>
+            <div class="tunnel-svg-wrap" id="trDao2StackSvg"></div>
+            <div class="kpi-strip" id="trKpiStrip" style="margin-top:12px;"></div>
+          </div>
+
+          <!-- 4. BẢNG KIỂM ĐẾM ĐỦ LINH KIỆN (BOM) TRƯỚC KHI LẮP -->
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">🧾 Bảng kiểm đếm số lượng linh kiện bắt buộc (BOM)</div>
+              <span class="card-tag">Đếm đủ trước khi lắp</span>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table" id="trBomTable">
+                <thead>
+                  <tr>
+                    <th>Vị trí</th>
+                    <th style="text-align:left;">Tên chi tiết / Phụ kiện</th>
+                    <th>Số lượng</th>
+                    <th>Thông số kỹ thuật</th>
+                    <th style="text-align:left;">Ghi chú dùng chung / Lắp đặt</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- 5. SO SÁNH LOGIC CHUYỂN ĐỔI SIZE (GIỮ NGUYÊN VS THÁO ĐỔI) -->
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">🔄 Phân tích chuyển đổi bộ dao từ Size trước</div>
+              <span class="card-tag" id="trChangeoverTimeTag">Ước tính: — phút</span>
+            </div>
+            <div id="trChangeoverDiff"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         NHÁNH 2.0 — TAB 02: THÁO LẮP DAO (SOP) & KIỂM TRA ĐỐI CHIẾU LỆCH BỘ
+         ================================================================ -->
+    <section id="tab-tridis-sop" class="tab-panel">
+      <div class="stack">
+        <!-- KHỐI 1: KIỂM TRA ĐỐI CHIẾU BỘ DAO ĐANG LẮP TRÊN MÁY -->
+        <div class="two-col">
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">🛡️ Kiểm tra đối chiếu bộ dao đang lắp trên máy</div>
+              <span class="card-tag">Chống lắp lẫn Size</span>
+            </div>
+
+            <div class="field">
+              <label for="auditTargetSize">Size hạt lựu chuẩn bị sản xuất</label>
+              <select id="auditTargetSize"></select>
+            </div>
+
+            <div class="divider-title">Khai báo các chi tiết HIỆN ĐANG GẮN ở vị trí 1 – 2 – 3</div>
+            <div class="field">
+              <label for="auditInstDao1"><span class="pos-color-pill pos-1">1 • VÀNG</span> Dao 1 (phẳng cắt lát) đang lắp</label>
+              <select id="auditInstDao1"></select>
+            </div>
+
+            <div class="grid-2">
+              <div class="field">
+                <label for="auditInstDao2"><span class="pos-color-pill pos-2">2 • HỒNG</span> Chồng Dao khoanh</label>
+                <select id="auditInstDao2"></select>
+              </div>
+              <div class="field">
+                <label for="auditInstComb"><span class="pos-color-pill pos-2">2 • HỒNG</span> Lược dẫn hướng</label>
+                <select id="auditInstComb"></select>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="field">
+                <label for="auditInstWedge"><span class="pos-color-pill pos-2">2 • HỒNG</span> Chêm góc lược (mm)</label>
+                <select id="auditInstWedge"></select>
+              </div>
+              <div class="field">
+                <label for="auditInstDao3"><span class="pos-color-pill pos-3">3 • XANH LÁ</span> Dao trái khế</label>
+                <select id="auditInstDao3"></select>
+              </div>
+            </div>
+
+            <div class="stack" style="gap:8px;margin-bottom:12px;">
+              <label class="audit-check-row">
+                <input type="checkbox" id="auditCounted" checked />
+                <span>Đã kiểm đếm đủ số dao tròn, vòng đệm giữa &amp; vòng điều chỉnh đầu/cuối</span>
+              </label>
+              <label class="audit-check-row">
+                <input type="checkbox" id="auditHandTurn" checked />
+                <span>Đã quay tay kiểm tra 2 vòng khi còn khóa LOTO (êm, không cạ lược/rãnh)</span>
+              </label>
+              <label class="audit-check-row">
+                <input type="checkbox" id="auditGuards" checked />
+                <span>Đã đóng chặt máng xả &amp; nắp bảo vệ công tắc an toàn</span>
+              </label>
+            </div>
+
+            <div class="btn-row">
+              <button type="button" class="btn-secondary" id="btnAuditMatch">✓ Nạp đúng theo Size</button>
+              <button type="button" class="btn-secondary" id="btnAuditDemoMismatch" style="border-color:var(--neon-red);color:var(--neon-red-bright);">⚡ Test lỗi đổi 10→20mm quên Chêm góc &amp; Dao 3</button>
+            </div>
+          </div>
+
+          <div class="stack">
+            <div class="card">
+              <div class="card-head">
+                <div class="card-title">🔍 Cảnh báo trực quan trên Mô hình 3D (Báo đỏ vị trí lắp sai)</div>
+                <span class="card-tag" id="auditStatusTag">Đang kiểm tra</span>
+              </div>
+              <div id="trAudit3DWrap"></div>
+              <div id="trAuditBanner" style="margin-top:12px;"></div>
+              <div class="alert-list" id="trAuditIssues" style="margin-top:10px;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- KHỐI 2: CHECKLIST SOP THÁO DAO (3->2->1) & LẮP DAO (1->2->3) -->
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">📋 Quy trình chuẩn Tháo Dao (3 → 2 → 1) &amp; Lắp Dao (1 → 2 → 3)</div>
+            <span class="card-tag">Checklist An Toàn LOTO</span>
+          </div>
+
+          <div class="sop-mode-bar">
+            <div class="sop-switch-group">
+              <button type="button" class="sop-switch-btn active disassembly-active" id="btnSopDisassembly">🔧 QUY TRÌNH THÁO DAO (6 bước: 3 → 2 → 1)</button>
+              <button type="button" class="sop-switch-btn" id="btnSopAssembly">⚙️ QUY TRÌNH LẮP DAO (7 bước: 1 → 2 → 3)</button>
+            </div>
+            <button type="button" class="btn-secondary" id="btnSopReset" style="padding:7px 12px;font-size:12px;">↺ Bỏ tích làm lại</button>
+          </div>
+
+          <div class="sop-progress-wrap">
+            <div class="sop-progress-track">
+              <div class="sop-progress-fill" id="sopProgressFill"></div>
+            </div>
+            <div class="sop-progress-text" id="sopProgressText">0 / 6 bước hoàn tất</div>
+          </div>
+
+          <div class="sop-list" id="trSopChecklist"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         NHÁNH 2.0 — TAB 03: BẢNG TỔNG HỢP 7 BỘ DAO, CẬP NHẬT MẶT HÀNG & SỰ CỐ
+         ================================================================ -->
+    <section id="tab-tridis-matrix" class="tab-panel">
+      <div class="stack">
+        <!-- BẢNG TỔNG HỢP 7 BỘ DAO THỰC TẾ THEO FILE EXCEL -->
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">📊 Bảng chuẩn 7 Bộ Dao FAM Tridis™ 180 (Đồng bộ 100% file thông số xưởng)</div>
+            <span class="card-tag">5 / 6 / 8 / 10 / 12 / 15 / 20 mm</span>
+          </div>
+
+          <div class="table-scroll">
+            <table class="data-table" id="trMatrixTable">
+              <thead>
+                <tr>
+                  <th>Size sản phẩm</th>
+                  <th style="text-align:left;">1. Dao 1 (Vàng)</th>
+                  <th style="text-align:left;">2. Dao khoanh &amp; Đệm (Hồng)</th>
+                  <th style="text-align:left;">2. Vòng đầu/cuối</th>
+                  <th style="text-align:left;">2. Lược &amp; Chêm góc</th>
+                  <th>3. Dao trái khế</th>
+                  <th>Tổng chồng</th>
+                  <th>Mở nhanh</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- QUẢN LÝ / GÁN NHANH DANH SÁCH MẶT HÀNG ↔ SIZE BỘ DAO -->
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">📦 Danh mục Mặt hàng ↔ Size Bộ Dao (Hỗ trợ thêm nhanh mặt hàng mới)</div>
+            <span class="card-tag">Sẵn sàng mở rộng</span>
+          </div>
+
+          <div class="matrix-filter-bar">
+            <div class="field" style="flex:0.7;min-width:130px;">
+              <label for="newProdCode">Mã mặt hàng</label>
+              <input type="text" id="newProdCode" placeholder="VD: XOAI-15" />
+            </div>
+            <div class="field" style="flex:1.6;min-width:220px;">
+              <label for="newProdName">Tên mặt hàng / Bán thành phẩm</label>
+              <input type="text" id="newProdName" placeholder="VD: Xoài cấp đông cắt hạt lựu 15mm" />
+            </div>
+            <div class="field" style="flex:0.8;min-width:140px;">
+              <label for="newProdSize">Gán Bộ Dao Size</label>
+              <select id="newProdSize"></select>
+            </div>
+            <div class="field" style="flex:1.2;min-width:190px;">
+              <label for="newProdNote">Ghi chú vận hành</label>
+              <input type="text" id="newProdNote" placeholder="VD: Khối hàng ≤ 160mm" />
+            </div>
+            <button type="button" class="btn-primary" id="btnAddCustomProd" style="height:40px;padding:0 16px;white-space:nowrap;">+ Gán mặt hàng</button>
+          </div>
+
+          <div class="table-scroll">
+            <table class="data-table" id="trProductsTable">
+              <thead>
+                <tr>
+                  <th>Mã hàng</th>
+                  <th style="text-align:left;">Tên mặt hàng</th>
+                  <th>Bộ dao sử dụng</th>
+                  <th>Dao 1 · Dao 2 · Dao 3</th>
+                  <th style="text-align:left;">Ghi chú</th>
+                  <th>Thao tác</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="two-col" style="grid-template-columns: 1fr 1.15fr;">
+          <!-- HỒ SƠ MÁY & QUY LUẬT DÙNG CHUNG -->
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">📐 Hồ sơ máy &amp; Quy luật liên thông Bộ Dao</div>
+              <span class="card-tag">FAM Tridis™ 180</span>
+            </div>
+            <div class="spec-kv-grid" id="trMachineSpecs"></div>
+          </div>
+
+          <!-- 4 CHỐT AN TOÀN -->
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">🛡️ Quy tắc An toàn Tháo lắp &amp; Bảo vệ Cơ khí</div>
+              <span class="card-tag">Bắt buộc tuân thủ</span>
+            </div>
+            <div class="alert-list" id="trSafetyPoints"></div>
+          </div>
+        </div>
+
+        <!-- BẢNG XỬ LÝ SỰ CỐ -->
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">🩺 Cẩm nang xử lý nhanh sự cố lắp lệch chêm / lược &amp; vận hành</div>
+            <span class="card-tag">Troubleshooting</span>
+          </div>
+          <div class="trouble-grid" id="trTroubleGrid"></div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <script src="js/data-base.js"></script>
   <script src="js/engine.js"></script>
+  <script src="js/data-tridis180.js"></script>
+  <script src="js/engine-tridis180.js"></script>
+  <script src="js/app-tridis180.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>
