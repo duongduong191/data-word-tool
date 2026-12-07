@@ -64,13 +64,13 @@
   function getChartColors() {
     const isLight = document.body.classList.contains('light-theme');
     return {
-      grid: isLight ? 'rgba(15,23,42,0.09)' : 'rgba(130,165,255,0.12)',
-      text: isLight ? '#475569' : '#94a3b8',
-      cyan: isLight ? '#0284c7' : '#38bdf8',
-      green: isLight ? '#059669' : '#10b981',
-      amber: isLight ? '#d97706' : '#f59e0b',
-      red: isLight ? '#dc2626' : '#ef4444',
-      accent: isLight ? '#2563eb' : '#638cff',
+      grid: isLight ? 'rgba(13,75,36,0.10)' : 'rgba(200,241,53,0.12)',
+      text: isLight ? '#375A44' : '#9DC7A9',
+      cyan: isLight ? '#0E7A35' : '#C8F135',
+      green: isLight ? '#15803D' : '#22C55E',
+      amber: isLight ? '#B45309' : '#FACC15',
+      red: isLight ? '#dc2626' : '#ff5c7c',
+      accent: isLight ? '#0F9D49' : '#4ADE80',
     };
   }
 
@@ -215,13 +215,13 @@
     const durRight = fanDurMap[fanInfo.right.level] || 1.4;
 
     const isLight = document.body.classList.contains('light-theme');
-    const bodyFill = isLight ? '#edf6fc' : '#081326';
-    const bodyStroke = isLight ? '#0ea5e9' : '#38bdf8';
-    const innerLine = isLight ? '#94a3b8' : 'rgba(148, 163, 184, 0.32)';
-    const textMain = isLight ? '#0f172a' : '#f8fbff';
-    const textSub = isLight ? '#475569' : '#94a3b8';
-    const beltTrack = isLight ? '#cbd5e1' : '#18243b';
-    const pillBg = isLight ? '#ffffff' : '#061020';
+    const bodyFill = isLight ? '#EDF8F0' : '#0A2515';
+    const bodyStroke = isLight ? '#0E7A35' : '#C8F135';
+    const innerLine = isLight ? '#86B396' : 'rgba(200, 241, 53, 0.28)';
+    const textMain = isLight ? '#0A2413' : '#FEFEFE';
+    const textSub = isLight ? '#375A44' : '#9DC7A9';
+    const beltTrack = isLight ? '#C9E2D0' : '#163D25';
+    const pillBg = isLight ? '#FEFEFE' : '#071B0F';
 
     // Xác định các vùng highlight đỏ nhẹ neon (Tab 02 Hiệu chỉnh)
     const b1Alert = !!(hl && hl.belts[0].alert);

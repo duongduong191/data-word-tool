@@ -1,64 +1,65 @@
 /* ============================================================================
-   SPEEDCRYO OPS — INDUSTRIAL HOLOGRAM HUD THEME (Dark Default + Light Mode)
-   Kế thừa ngôn ngữ HUD sắc nét từ nền Rada To Moon, tối ưu cho vận hành xưởng
+   SPEEDCRYO OPS — TENVORA COURT GREEN & VOLT LIME HUD THEME
+   Bảng màu cá nhân hóa theo ảnh mẫu TENVORA: Court Green (#0D4B24 / #0F9D49),
+   Tennis Volt Lime (#C8F135) & Crisp White (#FEFEFE)
    ============================================================================ */
 
 :root {
-  --bg-0: #02050c;
-  --bg-1: #070d1a;
-  --bg-2: #0d1629;
-  --bg-3: #121e36;
-  --bg-hover: rgba(91, 130, 255, 0.1);
-  --border: rgba(125, 160, 255, 0.18);
-  --border-strong: rgba(125, 160, 255, 0.38);
+  --bg-0: #071A0E;
+  --bg-1: #0D2B18;
+  --bg-2: #133B22;
+  --bg-3: #194B2B;
+  --bg-hover: rgba(200, 241, 53, 0.11);
+  --border: rgba(200, 241, 53, 0.20);
+  --border-strong: rgba(200, 241, 53, 0.45);
 
-  --text-0: #f8fbff;
-  --text-1: #ced9f3;
-  --text-2: #8698c2;
+  --text-0: #FEFEFE;
+  --text-1: #DCEFE0;
+  --text-2: #8FB99B;
 
-  --cyan: #38bdf8;
-  --cyan-soft: rgba(56, 189, 248, 0.14);
-  --accent: #638cff;
-  --accent-soft: rgba(99, 140, 255, 0.16);
-  --green: #10b981;
-  --green-soft: rgba(16, 185, 129, 0.14);
-  --amber: #f59e0b;
-  --amber-soft: rgba(245, 158, 11, 0.15);
+  --cyan: #C8F135;
+  --cyan-soft: rgba(200, 241, 53, 0.15);
+  --accent: #0F9D49;
+  --accent-soft: rgba(15, 157, 73, 0.22);
+  --green: #22C55E;
+  --green-soft: rgba(34, 197, 94, 0.16);
+  --amber: #EAB308;
+  --amber-soft: rgba(234, 179, 8, 0.16);
   --red: #ef4444;
   --red-soft: rgba(239, 68, 68, 0.16);
   --neon-red: #ff5c7c;
   --neon-red-bright: #ff7a96;
-  --neon-red-soft: rgba(255, 92, 124, 0.13);
-  --neon-red-glow: rgba(255, 92, 124, 0.42);
+  --neon-red-soft: rgba(255, 92, 124, 0.15);
+  --neon-red-glow: rgba(255, 92, 124, 0.45);
   --orange: #f97316;
 
   --font: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
   --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Consolas, monospace;
   --radius: 10px;
-  --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  --shadow: 0 10px 30px rgba(3, 18, 9, 0.5);
 }
 
 body.light-theme {
-  --bg-0: #f1f5f9;
-  --bg-1: #ffffff;
-  --bg-2: #f8fafc;
-  --bg-3: #eef2ff;
-  --bg-hover: rgba(37, 99, 235, 0.08);
-  --border: rgba(15, 23, 42, 0.12);
-  --border-strong: rgba(37, 99, 235, 0.35);
+  --bg-0: #EEF7F0;
+  --bg-1: #FEFEFE;
+  --bg-2: #F4FAF5;
+  --bg-3: #E3F3E7;
+  --bg-hover: rgba(15, 157, 73, 0.09);
+  --border: rgba(13, 75, 36, 0.14);
+  --border-strong: rgba(15, 157, 73, 0.38);
 
-  --text-0: #0f172a;
-  --text-1: #334155;
-  --text-2: #64748b;
+  --text-0: #0A2413;
+  --text-1: #1F472D;
+  --text-2: #4D735A;
 
-  --cyan: #0284c7;
-  --cyan-soft: rgba(2, 132, 199, 0.1);
-  --accent: #2563eb;
-  --accent-soft: rgba(37, 99, 235, 0.1);
-  --green: #059669;
-  --green-soft: rgba(5, 150, 105, 0.12);
-  --amber: #d97706;
-  --amber-soft: rgba(217, 119, 6, 0.13);
+  --cyan: #0E7A35;
+  --cyan-soft: rgba(14, 122, 53, 0.11);
+  --accent: #0F9D49;
+  --accent-soft: rgba(15, 157, 73, 0.12);
+  --green: #15803D;
+  --green-soft: rgba(21, 128, 61, 0.12);
+  --amber: #B45309;
+  --amber-soft: rgba(180, 83, 9, 0.13);
   --red: #dc2626;
   --red-soft: rgba(220, 38, 38, 0.12);
   --neon-red: #e11d48;
@@ -66,7 +67,7 @@ body.light-theme {
   --neon-red-soft: rgba(244, 63, 94, 0.1);
   --neon-red-glow: rgba(244, 63, 94, 0.3);
   --orange: #ea580c;
-  --shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+  --shadow: 0 6px 20px rgba(10, 36, 19, 0.08);
 }
 
 * {
@@ -119,12 +120,43 @@ body.light-theme .hud-scanlines {
   justify-content: space-between;
   gap: 14px;
   padding: 12px clamp(12px, 2.5vw, 24px) 12px 10px;
-  background: rgba(5, 10, 20, 0.92);
+  background: linear-gradient(90deg, #0B3E1E 0%, #0F6A31 58%, #09351A 100%);
   backdrop-filter: blur(12px);
-  border-bottom: 1px solid var(--border);
+  border-bottom: 2.5px solid #C8F135;
+  box-shadow: 0 6px 22px rgba(5, 28, 14, 0.42);
 }
-body.light-theme .top-hud {
-  background: rgba(255, 255, 255, 0.94);
+body.light-theme:not(.branch-theme-tridis) .top-hud {
+  background: linear-gradient(90deg, #0E6A30 0%, #12853D 60%, #0B5526 100%);
+  border-bottom: 2.5px solid #C8F135;
+}
+body:not(.branch-theme-tridis) .brand-mark,
+body:not(.branch-theme-tridis) .brand-mark b {
+  color: #FEFEFE;
+}
+body:not(.branch-theme-tridis) .brand-dot {
+  background: #C8F135;
+  box-shadow: 0 0 12px #C8F135;
+}
+body:not(.branch-theme-tridis) .drawer-trigger-btn {
+  background: #C8F135;
+  color: #082412;
+  border-color: #C8F135;
+}
+body:not(.branch-theme-tridis) .drawer-trigger-btn:hover {
+  background: #FEFEFE;
+  color: #0D4B24;
+  border-color: #FEFEFE;
+}
+body:not(.branch-theme-tridis) .machine-pill,
+body:not(.branch-theme-tridis) .hud-btn {
+  background: rgba(254, 254, 254, 0.14);
+  border-color: rgba(200, 241, 53, 0.45);
+  color: #FEFEFE;
+}
+body:not(.branch-theme-tridis) .hud-btn:hover {
+  background: #C8F135;
+  color: #082412;
+  border-color: #C8F135;
 }
 
 .hud-brand-group {
@@ -252,8 +284,25 @@ body.light-theme .top-hud {
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 .branch-card.branch-active {
-  border-color: var(--cyan);
-  box-shadow: 0 0 18px rgba(56, 189, 248, 0.14);
+  border-color: #C8F135;
+  box-shadow: 0 0 18px rgba(200, 241, 53, 0.24);
+}
+.branch-card#branchSpeedCryo .branch-head {
+  background: linear-gradient(135deg, #0E6A30 0%, #0A401E 100%);
+  color: #FEFEFE;
+}
+.branch-card#branchSpeedCryo .branch-code {
+  color: #C8F135;
+}
+.branch-card#branchSpeedCryo .branch-name {
+  color: #FEFEFE;
+}
+.branch-card#branchSpeedCryo .branch-sub {
+  color: rgba(254, 254, 254, 0.86);
+}
+.branch-card#branchSpeedCryo .branch-direct-go {
+  background: #C8F135;
+  color: #082412;
 }
 .branch-card.branch-tridis .branch-head {
   background: linear-gradient(135deg, #0672E1 0%, #055EC0 100%);
