@@ -117,7 +117,7 @@
       </button>
       <button type="button" class="tab-btn" data-branch="tridis180" data-tab="tridis-sop" role="tab" aria-selected="false">
         <span class="tab-num">02</span>
-        <span>Kiểm Tra Lệch Cỡ &amp; Xử Lý Sự Cố<br /><small style="font-weight:500;color:var(--text-2);">Đối chiếu bộ dao đang lắp, SOP tháo lắp &amp; Cẩm nang xử lý sự cố</small></span>
+        <span>Xử Lý Sự Cố<br /><small style="font-weight:500;color:var(--text-2);">Cẩm nang xử lý sự cố, SOP tháo lắp LOTO &amp; Quy tắc an toàn</small></span>
       </button>
     </nav>
 
@@ -645,24 +645,18 @@
             </div>
           </div>
 
-          <div class="divider-title">So sánh đổi bộ dao từ Size chạy trước</div>
-          <div class="field">
-            <label for="trPrevSize">Size bộ dao đang gắn trước đó</label>
-            <select id="trPrevSize"></select>
-          </div>
-
           <div class="btn-row" style="margin-top:8px;">
-            <button type="button" class="btn-primary" id="btnTrGoSop">🛡️ Sang Kiểm Tra Lệch Cỡ &amp; Xử Lý Sự Cố →</button>
+            <button type="button" class="btn-primary" id="btnTrGoSop">🩺 Sang Xử Lý Sự Cố &amp; SOP →</button>
           </div>
         </div>
 
-        <!-- CỘT PHẢI: MÔ PHỎNG 3D VỊ TRÍ 1-2-3 TRÊN TOP + SƠ ĐỒ XẾP TRỤC DAO 2 + BOM + CHANGEOVER -->
+        <!-- CỘT PHẢI: MÔ PHỎNG 3D VỊ TRÍ 1-2-3 TRÊN TOP + 3 THẺ BỘ DAO + SƠ ĐỒ XẾP TRỤC DAO 2 -->
         <div class="stack">
-          <!-- 1. MÔ PHỎNG 3D THỰC TẾ 6 GÓC NHÌN + ĐÁNH DẤU 1 (VÀNG) - 2 (HỒNG) - 3 (XANH LÁ) -->
+          <!-- 1. MÔ PHỎNG 3D THỰC TẾ 2 GÓC NHÌN + ĐÁNH DẤU 1 (VÀNG) - 2 (HỒNG) - 3 (XANH LÁ) -->
           <div class="card">
             <div class="card-head">
               <div class="card-title">🎥 Mô phỏng 3D vị trí lắp đặt Bộ Dao 1 – 2 – 3 trên máy</div>
-              <span class="card-tag" id="trSpecTag">Size: 10 × 10 × 10 mm</span>
+              <span class="card-tag" id="trSpecTag">Hạt lựu 10 × 10 × 10 mm</span>
             </div>
             <div id="trSelect3DWrap"></div>
             <div class="view3d-tabs" id="trView3DTabs"></div>
@@ -687,119 +681,22 @@
             <div class="tunnel-svg-wrap" id="trDao2StackSvg"></div>
             <div class="kpi-strip" id="trKpiStrip" style="margin-top:12px;"></div>
           </div>
-
-          <!-- 4. BẢNG KIỂM ĐẾM ĐỦ LINH KIỆN (BOM) TRƯỚC KHI LẮP -->
-          <div class="card">
-            <div class="card-head">
-              <div class="card-title">🧾 Bảng kiểm đếm số lượng linh kiện bắt buộc (BOM)</div>
-              <span class="card-tag">Đếm đủ trước khi lắp</span>
-            </div>
-            <div class="table-scroll">
-              <table class="data-table" id="trBomTable">
-                <thead>
-                  <tr>
-                    <th>Vị trí</th>
-                    <th style="text-align:left;">Tên chi tiết / Phụ kiện</th>
-                    <th>Số lượng</th>
-                    <th>Thông số kỹ thuật</th>
-                    <th style="text-align:left;">Ghi chú dùng chung / Lắp đặt</th>
-                  </tr>
-                </thead>
-                <tbody></tbody>
-              </table>
-            </div>
-          </div>
-
-          <!-- 5. SO SÁNH LOGIC CHUYỂN ĐỔI SIZE (GIỮ NGUYÊN VS THÁO ĐỔI) -->
-          <div class="card">
-            <div class="card-head">
-              <div class="card-title">🔄 Phân tích chuyển đổi bộ dao từ Size trước</div>
-              <span class="card-tag" id="trChangeoverTimeTag">Ước tính: — phút</span>
-            </div>
-            <div id="trChangeoverDiff"></div>
-          </div>
         </div>
       </div>
     </section>
 
     <!-- ================================================================
-         NHÁNH 2.0 — TAB 02: THÁO LẮP DAO (SOP) & KIỂM TRA ĐỐI CHIẾU LỆCH BỘ
+         NHÁNH 2.0 — TAB 02: XỬ LÝ SỰ CỐ, SOP THÁO LẮP & AN TOÀN
          ================================================================ -->
     <section id="tab-tridis-sop" class="tab-panel">
       <div class="stack">
-        <!-- KHỐI 1: KIỂM TRA ĐỐI CHIẾU BỘ DAO ĐANG LẮP TRÊN MÁY -->
-        <div class="two-col">
-          <div class="card">
-            <div class="card-head">
-              <div class="card-title">🛡️ Kiểm tra đối chiếu bộ dao đang lắp trên máy</div>
-              <span class="card-tag">Chống lắp lẫn Size</span>
-            </div>
-
-            <div class="field">
-              <label for="auditTargetSize">Size hạt lựu chuẩn bị sản xuất</label>
-              <select id="auditTargetSize"></select>
-            </div>
-
-            <div class="divider-title">Khai báo các chi tiết HIỆN ĐANG GẮN ở vị trí 1 – 2 – 3</div>
-            <div class="field">
-              <label for="auditInstDao1"><span class="pos-color-pill pos-1">1 • VÀNG</span> Dao 1 (phẳng cắt lát) đang lắp</label>
-              <select id="auditInstDao1"></select>
-            </div>
-
-            <div class="grid-2">
-              <div class="field">
-                <label for="auditInstDao2"><span class="pos-color-pill pos-2">2 • HỒNG</span> Chồng Dao khoanh</label>
-                <select id="auditInstDao2"></select>
-              </div>
-              <div class="field">
-                <label for="auditInstComb"><span class="pos-color-pill pos-2">2 • HỒNG</span> Lược dẫn hướng</label>
-                <select id="auditInstComb"></select>
-              </div>
-            </div>
-
-            <div class="grid-2">
-              <div class="field">
-                <label for="auditInstWedge"><span class="pos-color-pill pos-2">2 • HỒNG</span> Chêm góc lược (mm)</label>
-                <select id="auditInstWedge"></select>
-              </div>
-              <div class="field">
-                <label for="auditInstDao3"><span class="pos-color-pill pos-3">3 • XANH LÁ</span> Dao trái khế</label>
-                <select id="auditInstDao3"></select>
-              </div>
-            </div>
-
-            <div class="stack" style="gap:8px;margin-bottom:12px;">
-              <label class="audit-check-row">
-                <input type="checkbox" id="auditCounted" checked />
-                <span>Đã kiểm đếm đủ số dao tròn, vòng đệm giữa &amp; vòng điều chỉnh đầu/cuối</span>
-              </label>
-              <label class="audit-check-row">
-                <input type="checkbox" id="auditHandTurn" checked />
-                <span>Đã quay tay kiểm tra 2 vòng khi còn khóa LOTO (êm, không cạ lược/rãnh)</span>
-              </label>
-              <label class="audit-check-row">
-                <input type="checkbox" id="auditGuards" checked />
-                <span>Đã đóng chặt máng xả &amp; nắp bảo vệ công tắc an toàn</span>
-              </label>
-            </div>
-
-            <div class="btn-row">
-              <button type="button" class="btn-secondary" id="btnAuditMatch">✓ Nạp đúng theo Size</button>
-              <button type="button" class="btn-secondary" id="btnAuditDemoMismatch" style="border-color:var(--neon-red);color:var(--neon-red-bright);">⚡ Test lỗi đổi 10→20mm quên Chêm góc &amp; Dao 3</button>
-            </div>
+        <!-- KHỐI 1 (TOP): CẨM NANG XỬ LÝ SỰ CỐ -->
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">🩺 Cẩm nang xử lý nhanh sự cố lắp lệch chêm / lược &amp; vận hành</div>
+            <span class="card-tag">Xử Lý Sự Cố</span>
           </div>
-
-          <div class="stack">
-            <div class="card">
-              <div class="card-head">
-                <div class="card-title">🔍 Cảnh báo trực quan trên Mô hình 3D (Báo đỏ vị trí lắp sai)</div>
-                <span class="card-tag" id="auditStatusTag">Đang kiểm tra</span>
-              </div>
-              <div id="trAudit3DWrap"></div>
-              <div id="trAuditBanner" style="margin-top:12px;"></div>
-              <div class="alert-list" id="trAuditIssues" style="margin-top:10px;"></div>
-            </div>
-          </div>
+          <div class="trouble-grid" id="trTroubleGrid"></div>
         </div>
 
         <!-- KHỐI 2: CHECKLIST SOP THÁO DAO (3->2->1) & LẮP DAO (1->2->3) -->
@@ -827,15 +724,7 @@
           <div class="sop-list" id="trSopChecklist"></div>
         </div>
 
-        <!-- KHỐI 3: CẨM NANG XỬ LÝ SỰ CỐ & QUY TẮC AN TOÀN -->
-        <div class="card">
-          <div class="card-head">
-            <div class="card-title">🩺 Cẩm nang xử lý nhanh sự cố lắp lệch chêm / lược &amp; vận hành</div>
-            <span class="card-tag">Troubleshooting</span>
-          </div>
-          <div class="trouble-grid" id="trTroubleGrid"></div>
-        </div>
-
+        <!-- KHỐI 3: QUY TẮC AN TOÀN -->
         <div class="card">
           <div class="card-head">
             <div class="card-title">🛡️ Quy tắc An toàn Tháo lắp &amp; Bảo vệ Cơ khí FAM Tridis™ 180</div>

@@ -445,179 +445,9 @@ window.Tridis180App = (function () {
         <div class="kpi-sub">Mã chuẩn FAM ${escapeHtml(d1.shimPartNo)}</div>
       </div>
     `;
-
-    // 5. BOM Table
-    const bomTbody = document.querySelector('#trBomTable tbody');
-    if (bomTbody) {
-      bomTbody.innerHTML = plan.bom
-        .map((r) => {
-          const pillCls = r.pos === 1 ? 'pos-1' : r.pos === 2 ? 'pos-2' : 'pos-3';
-          return `
-            <tr>
-              <td><span class="pos-color-pill ${pillCls}">${escapeHtml(r.posBadge)}</span></td>
-              <td style="text-align:left;font-family:var(--font);font-weight:700;color:var(--text-0);white-space:normal;">${escapeHtml(r.partName)}</td>
-              <td style="font-weight:800;color:var(--cyan);">${escapeHtml(r.qty)}</td>
-              <td style="color:var(--amber);font-weight:700;">${escapeHtml(r.spec)}</td>
-              <td style="text-align:left;font-family:var(--font);font-size:11.5px;color:var(--text-2);white-space:normal;">${escapeHtml(r.note)}</td>
-            </tr>
-          `;
-        })
-        .join('');
-    }
-
-    // 6. Changeover Diff
-    const prevSize = Number($('trPrevSize').value);
-    const diff = ENG.compareChangeover(prevSize, kit.sizeMm);
-    $('trChangeoverTimeTag').textContent = diff.sameSize
-      ? 'Cùng Size (0 phút đổi dao)'
-      : `Đổi ${diff.fromKit.sizeMm} → ${diff.toKit.sizeMm} mm (~${diff.estMinutes} phút)`;
-
-    if (diff.sameSize) {
-      $('trChangeoverDiff').innerHTML = `
-        <div class="alert-item ok">
-          <strong>Cùng bộ Size ${kit.label}:</strong> Không cần tháo đổi bất kỳ chi tiết nào trên 3 vị trí Dao 1 – Dao 2 – Dao 3.
-        </div>
-      `;
-    } else {
-      const keptHtml = diff.kept
-        .map((k) => `<div class="kept-row">✅ <span>${escapeHtml(k)}</span></div>`)
-        .join('');
-      const changeHtml = diff.changes
-        .map(
-          (c) => `
-          <div class="diff-row">
-            <div><strong>${escapeHtml(c.part)}</strong></div>
-            <div class="diff-arrow">${escapeHtml(c.from)} → ${escapeHtml(c.to)}</div>
-          </div>
-        `
-        )
-        .join('');
-      $('trChangeoverDiff').innerHTML = `
-        <div class="diff-list">
-          ${keptHtml}
-          ${changeHtml}
-        </div>
-      `;
-    }
   }
 
-  // -------------------- TAB 02: PRE-RUN AUDIT & SOP CHECKLIST --------------------
-  function populateAuditDropdowns() {
-    const sizes = DB.kits;
-    const fmt = ENG.fmt;
-
-    $('auditTargetSize').innerHTML = sizes
-      .map((k) => `<option value="${k.sizeMm}">Bộ chuẩn Size ${k.label}</option>`)
-      .join('');
-    $('auditTargetSize').value = String(selectedSizeMm);
-
-    $('auditInstDao1').innerHTML = sizes
-      .map(
-        (k) =>
-          `<option value="${k.sizeMm}">${k.dao1.grooves} rãnh × ${fmt(k.dao1.grooveWidthMm)} mm (Bộ ${k.sizeMm} mm${k.dao1.sharedWithSize ? ' — chung ' + k.dao1.sharedWithSize + 'mm' : ''})</option>`
-      )
-      .join('');
-
-    $('auditInstDao2').innerHTML = sizes
-      .map(
-        (k) =>
-          `<option value="${k.sizeMm}">Chồng bộ ${k.sizeMm} mm (${k.dao2.knives} dao × ${fmt(k.dao2.knifeThicknessMm)} mm)</option>`
-      )
-      .join('');
-
-    $('auditInstComb').innerHTML = sizes
-      .map(
-        (k) =>
-          `<option value="${k.sizeMm}">Lược ${k.dao2.comb.pieceSizeMm} mm — ${k.dao2.comb.slots} khe × ${fmt(k.dao2.comb.slotWidthMm)} mm (Bộ ${k.sizeMm} mm)</option>`
-      )
-      .join('');
-
-    const uniqueWedges = [...new Set(sizes.map((k) => k.dao2.wedgeMm))];
-    $('auditInstWedge').innerHTML = uniqueWedges
-      .map((w) => `<option value="${w}">Tấm chêm góc ${fmt(w)} mm</option>`)
-      .join('');
-
-    $('auditInstDao3').innerHTML = sizes
-      .map((k) => `<option value="${k.sizeMm}">Khối ${k.dao3.blades} cánh (Bộ ${k.sizeMm} mm)</option>`)
-      .join('');
-  }
-
-  function syncAuditToMatchingTarget() {
-    const kit = ENG.getKit(Number($('auditTargetSize').value));
-    $('auditInstDao1').value = String(kit.sizeMm);
-    $('auditInstDao2').value = String(kit.sizeMm);
-    $('auditInstComb').value = String(kit.sizeMm);
-    $('auditInstWedge').value = String(kit.dao2.wedgeMm);
-    $('auditInstDao3').value = String(kit.sizeMm);
-    $('auditCounted').checked = true;
-    $('auditHandTurn').checked = true;
-    $('auditGuards').checked = true;
-    updateAuditTab();
-  }
-
-  function loadAuditDemoError() {
-    // Tình huống thực tế dễ nhầm nhất: chạy bộ 20 mm, giữ nguyên Dao 1 & Lược 10 mm (đúng!),
-    // nhưng QUÊN đổi tấm chêm góc (vẫn để 1,25 mm thay vì 2,25 mm) và QUÊN đổi Dao 3 (vẫn để 26 cánh thay vì 13 cánh)!
-    $('auditTargetSize').value = '20';
-    $('auditInstDao1').value = '10';
-    $('auditInstDao2').value = '20';
-    $('auditInstComb').value = '10';
-    $('auditInstWedge').value = '1.25';
-    $('auditInstDao3').value = '10';
-    $('auditCounted').checked = true;
-    $('auditHandTurn').checked = false;
-    $('auditGuards').checked = true;
-    updateAuditTab();
-  }
-
-  function updateAuditTab() {
-    if (!$('auditTargetSize')) return;
-    const targetSize = Number($('auditTargetSize').value);
-    const audit = ENG.auditInstalledKit(targetSize, {
-      dao1SizeMm: Number($('auditInstDao1').value),
-      dao2SizeMm: Number($('auditInstDao2').value),
-      combSizeMm: Number($('auditInstComb').value),
-      wedgeMm: Number($('auditInstWedge').value),
-      dao3SizeMm: Number($('auditInstDao3').value),
-      partsCounted: $('auditCounted').checked,
-      handTurnChecked: $('auditHandTurn').checked,
-      guardsClosed: $('auditGuards').checked,
-    });
-
-    render3DStage('trAudit3DWrap', audit.targetKit, 'closeup-123', audit);
-
-    const tag = $('auditStatusTag');
-    if (audit.canRun) {
-      tag.textContent = '✓ ĐẠT CHUẨN CHẠY MÁY';
-      tag.style.color = 'var(--green)';
-      $('trAuditBanner').innerHTML = `
-        <div class="status-banner ok">
-          <div class="status-banner-title">✅ BỘ DAO 1 – 2 – 3 KHỚP 100% VỚI SIZE ${audit.targetKit.label}</div>
-          <div style="font-size:12.5px;color:var(--text-1);">
-            Đã kiểm chứng đồng bộ: Dao 1 (${escapeHtml(audit.checks.dao1.msg)}) • Dao 2 &amp; Lược/Chêm góc • Dao 3 (${audit.targetKit.dao3.blades} cánh) và đủ 3 chốt an toàn cơ khí.
-          </div>
-        </div>
-      `;
-      $('trAuditIssues').innerHTML = '';
-    } else {
-      tag.textContent = `⛔ CẤM CHẠY (${audit.issueCount} LỖI)`;
-      tag.style.color = 'var(--neon-red-bright)';
-      $('trAuditBanner').innerHTML = `
-        <div class="status-banner danger neon-alert-card">
-          <div class="status-banner-title">⛔ CẤM CẤP ĐIỆN KHỞI ĐỘNG — PHÁT HIỆN ${audit.issueCount} ĐIỂM LỆCH BỘ DAO / CHÊM!</div>
-          <div style="font-size:12.5px;color:var(--text-0);">
-            Xem vị trí báo đỏ nhấp nháy trên mô hình 3D phía trên và xử lý triệt để các mục dưới đây khi tủ điện vẫn khóa LOTO.
-          </div>
-        </div>
-      `;
-      $('trAuditIssues').innerHTML = audit.issues
-        .map(
-          (i) =>
-            `<div class="alert-item ${i.level}"><strong>${escapeHtml(i.title)}</strong><br />${escapeHtml(i.detail)}</div>`
-        )
-        .join('');
-    }
-  }
+  // -------------------- TAB 02: XỬ LÝ SỰ CỐ, SOP CHECKLIST & AN TOÀN --------------------
 
   function renderSopChecklist() {
     const steps = DB.sopSteps[activeSopMode] || [];
@@ -711,40 +541,13 @@ window.Tridis180App = (function () {
     renderSizePills();
     renderView3DTabs();
 
-    $('trPrevSize').innerHTML = DB.kits
-      .map((k) => `<option value="${k.sizeMm}">Đang lắp bộ ${k.label}</option>`)
-      .join('');
-    $('trPrevSize').value = '20'; // Mặc định so sánh 20mm -> 10mm để thấy ngay logic dùng chung
-
-    $('trPrevSize').addEventListener('change', updateSelectTab);
-
-    $('btnTrGoSop').addEventListener('click', () => {
-      $('auditTargetSize').value = String(selectedSizeMm);
-      syncAuditToMatchingTarget();
-      if (window.WordToolNav && typeof window.WordToolNav.switchTab === 'function') {
-        window.WordToolNav.switchTab('tridis-sop');
-      }
-    });
-
-    // Tab 02 Audit, SOP & Troubleshooting
-    populateAuditDropdowns();
-    syncAuditToMatchingTarget();
-
-    $('auditTargetSize').addEventListener('change', updateAuditTab);
-    [
-      'auditInstDao1',
-      'auditInstDao2',
-      'auditInstComb',
-      'auditInstWedge',
-      'auditInstDao3',
-      'auditCounted',
-      'auditHandTurn',
-      'auditGuards',
-    ].forEach((id) => {
-      $(id).addEventListener('change', updateAuditTab);
-    });
-    $('btnAuditMatch').addEventListener('click', syncAuditToMatchingTarget);
-    $('btnAuditDemoMismatch').addEventListener('click', loadAuditDemoError);
+    if ($('btnTrGoSop')) {
+      $('btnTrGoSop').addEventListener('click', () => {
+        if (window.WordToolNav && typeof window.WordToolNav.switchTab === 'function') {
+          window.WordToolNav.switchTab('tridis-sop');
+        }
+      });
+    }
 
     $('btnSopDisassembly').addEventListener('click', () => {
       activeSopMode = 'disassembly';
@@ -766,13 +569,11 @@ window.Tridis180App = (function () {
   function onThemeChanged() {
     if (!initialized) return;
     updateSelectTab();
-    updateAuditTab();
   }
 
   function onTabActivated(tabId) {
     if (!initialized) init();
     if (tabId === 'tridis-select') updateSelectTab();
-    if (tabId === 'tridis-sop') updateAuditTab();
   }
 
   return {
