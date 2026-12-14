@@ -145,8 +145,8 @@
     }
     if (foot) {
       foot.textContent = isTridis
-        ? 'WORD TOOL HELP US • Nhánh hiện tại: FAM TRIDIS™ 180'
-        : 'WORD TOOL HELP US • Nhánh hiện tại: SPEEDCRYO';
+        ? 'WORK TOOL HELP US • Nhánh hiện tại: FAM TRIDIS™ 180'
+        : 'WORK TOOL HELP US • Nhánh hiện tại: SPEEDCRYO';
     }
 
     document.querySelectorAll('.tab-btn').forEach((b) => {
